@@ -101,3 +101,10 @@ schtasks /create /sc minute /mo 5 /tn "VaultSync" /tr "powershell -NoProfile -Wi
 2. `github.repo` = 401 → token wrong/expired. 404 → token lacks access to `ai-learning-vault`.
 3. Changed an env var? **Redeploy.**
 4. Dashboard edits not in Obsidian? Run `.\sync.ps1` manually and read `sync.log`.
+
+## 2026-12-11 23:10 IST: Token could read but not write (403)
+
+- Symptom: ticking a checkbox did nothing; the new error banner showed `GitHub write failed (403): Resource not accessible by personal access token`.
+- Cause: the fine-grained PAT had **Contents: Read-only** on `ai-learning-vault`.
+- Fix: GitHub → Settings → Developer settings → Fine-grained tokens → token → Edit → Repository permissions → **Contents: Read and write** → Update. Same token value, so no Vercel change or redeploy needed.
+- Lesson: test one real write on the live site after any token change. Every write shows up as a `dashboard: …` commit in the vault repo.
