@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 type L = readonly [string, string, string];
 const GROUPS: { label: string; links: readonly L[] }[] = [
   { label: "Daily", links: [["/", "◉", "Today"], ["/capture", "✎", "Capture"], ["/events", "▦", "Calendar"]] },
-  { label: "Grow", links: [["/progress", "↗", "Roadmap"], ["/projects", "◆", "Projects"], ["/practice", "⌘", "Practice"], ["/wins", "★", "Wins"]] },
+  { label: "Grow", links: [["/progress", "↗", "Roadmap"], ["/skills", "✷", "Skills"], ["/projects", "◆", "Projects"], ["/practice", "⌘", "Practice"], ["/wins", "★", "Wins"]] },
   { label: "Connect", links: [["/discuss", "◌", "Discuss"], ["/jarvis", "✦", "Jarvis"], ["/vault", "▤", "Vault"]] },
 ];
 

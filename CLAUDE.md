@@ -47,7 +47,7 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 
 ## Pages
 
-`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (roadmap, areas, skills, interview readiness) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/wins` · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
+`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (gamified level map) · `/skills` (tech-stack wall + skills by area, dock-style magnify) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/wins` · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
 
 ## Auth and security
 
