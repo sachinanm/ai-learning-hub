@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "./lib/session";
 
 // Public: login, auth callbacks, the portfolio page and the token-protected calendar feed.
-const PUBLIC = [/^\/login/, /^\/api\/auth\//, /^\/portfolio/, /^\/api\/calendar/];
+const PUBLIC = [/^\/login/, /^\/api\/auth\//, /^\/portfolio/, /^\/api\/calendar/, /^\/api\/health$/];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
