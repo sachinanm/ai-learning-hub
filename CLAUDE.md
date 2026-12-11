@@ -81,6 +81,17 @@ Design rules already agreed:
 - Keep pages fast: one GitHub call per file; avoid recursive tree walks except `findNote`.
 - Before finishing a change: `npx tsc --noEmit` and `npm run build`.
 
+## Setup & deployment (done 2026-12-11)
+
+Full step-by-step record: **`docs/SETUP-LOG.md`**. Keep appending to it whenever setup changes (never write secret values).
+
+- Live: https://ai-learning-hub-neon-alpha.vercel.app · Vercel Hobby · auto-deploys from `main`.
+- Repos: `sachinanm/ai-learning-hub` (app, private), `sachinanm/ai-learning-vault` (vault/data, private; repo root = `AI-Engineering-Vault/`).
+- Token: fine-grained PAT, only `ai-learning-vault`, Contents read/write, 1-year expiry (renew → update Vercel → redeploy).
+- PC sync: `sync.ps1` in the vault folder, Task Scheduler task `VaultSync` every 5 min.
+- Diagnostics: `GET /api/health` (public; settings present + GitHub status codes only).
+- Lesson learned: Vercel env var changes need a **redeploy**; missing `SESSION_SECRET` breaks sign-in.
+
 ## Environment
 
 See `.env.example`. Required in production: `VAULT_REPO`, `GITHUB_TOKEN`, `SESSION_SECRET`, `DASHBOARD_PASSWORD`. Optional: `CALENDAR_TOKEN`, GitHub OAuth vars, `TARGET_GOAL`, `DAILY_TARGET_HOURS`, `OWNER_NAME`.
