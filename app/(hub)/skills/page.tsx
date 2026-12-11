@@ -3,6 +3,8 @@ import Ring from "@/components/Ring";
 import Magnify from "@/components/Magnify";
 import Honeycomb from "@/components/Honeycomb";
 import TechOrbit from "@/components/TechOrbit";
+import SkillRadar from "@/components/SkillRadar";
+import { getCerts } from "@/lib/practice";
 import { getTechStack } from "@/lib/techstack";
 import SkillChip from "@/components/SkillChip";
 import { AREAS, getGameMap, hueOf, type Skill } from "@/lib/gamemap";
@@ -60,7 +62,7 @@ export default async function Skills({ searchParams }: { searchParams: Promise<{
   const game = await getGameMap();
   if (!game) return <p className="muted">No Game-Map.md yet.</p>;
   const skills = game.levels.flatMap((l) => l.skills);
-  const stack = await getTechStack(skills);
+  const [stack, certs] = await Promise.all([getTechStack(skills), getCerts()]);
   const byArea = new Map<string, Skill[]>();
   for (const s of skills) byArea.set(s.area, [...(byArea.get(s.area) ?? []), s]);
   const areas = [...byArea.keys()].sort((a, b) => ((AREAS.indexOf(a as never) + 99) % 99) - ((AREAS.indexOf(b as never) + 99) % 99));
@@ -87,6 +89,8 @@ export default async function Skills({ searchParams }: { searchParams: Promise<{
         </div>
         <Ring value={skills.length ? done / skills.length : 0} size={110} stroke={9} label={`${Math.round((skills.length ? done / skills.length : 0) * 100)}%`} />
       </header>
+
+      <SkillRadar game={game} stack={stack ?? []} certs={certs} />
 
       <h2 className="sec-title">🪐 Tech stack <span className="muted small">core in the centre · tap a planet · lights up as you earn it</span></h2>
       {stack?.length ? <TechOrbit items={stack} /> : (<>

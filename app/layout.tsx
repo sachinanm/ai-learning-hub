@@ -6,9 +6,9 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "AI Learning Hub",
+  title: "Questline",
   description: "Daily tracking, notes, ideas, events and portfolio for an AI engineering journey.",
-  appleWebApp: { capable: true, title: "Learning Hub", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Questline", statusBarStyle: "black-translucent" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f4f2ed" };
 

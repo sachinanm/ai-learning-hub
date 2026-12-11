@@ -5,12 +5,14 @@ import Heatmap from "@/components/Heatmap";
 import MonthCalendar from "@/components/MonthCalendar";
 import Objective from "@/components/Objective";
 import MissionTiles from "@/components/MissionTiles";
+import JourneyHero from "@/components/JourneyHero";
 import Ring from "@/components/Ring";
 import { achievements } from "@/lib/achievements";
 import { monthDays } from "@/lib/calendar";
 import { config, paths } from "@/lib/config";
 import { addDays, parseISO, prettyDate, todayISO } from "@/lib/dates";
 import { getRoadmap } from "@/lib/roadmap";
+import { getGameMap } from "@/lib/gamemap";
 import { renderMarkdown } from "@/lib/markdown";
 import { currentWeek, getDailyTopics, getLedger, getWeeks, getWins, ledgerStats, objectiveFor, readDocs } from "@/lib/vault";
 import { checkinAction, dailyTopicAction } from "./actions";
@@ -40,11 +42,10 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
     .sort((a, b) => `${a.data.date}${a.data.time}`.localeCompare(`${b.data.date}${b.data.time}`))
     .slice(0, 4);
   const weekTarget = config.dailyTargetHours * 7;
-  const [roadmap, days] = await Promise.all([getRoadmap(today), monthDays(month, weeks, s.byDay)]);
+  const [roadmap, days, game] = await Promise.all([getRoadmap(today), monthDays(month, weeks, s.byDay), getGameMap(today)]);
   const ach = achievements({ total: s.total, streak: s.streak, days: s.days, wins: wins.length });
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: config.timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const daysToStart = Math.round((parseISO(roadmap.start).getTime() - parseISO(today).getTime()) / 864e5);
-  const journeyPct = roadmap.totalWeeks ? Math.min(1, Math.max(0, (roadmap.day - 1) / (roadmap.totalWeeks * 7))) : 0;
 
   return (
     <>
@@ -59,15 +60,11 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
               <span className="chip accent">🚀 Journey starts {daysToStart === 1 ? "tomorrow" : `in ${daysToStart} days`}</span>
             )}
             {roadmap.current && <span className="chip">{roadmap.current.name}</span>}
-            <span className="chip">🎯 {config.goal}</span>
           </div>
-        </div>
-        <div style={{ minWidth: 260, flex: "0 1 340px" }}>
-          <div className="row small muted" style={{ justifyContent: "space-between" }}><span style={{ flex: "none" }}>Journey</span><span style={{ flex: "none" }} className="mono">{Math.round(journeyPct * 100)}%</span></div>
-          <div className="bar" style={{ marginTop: ".35rem" }}><span style={{ width: `${journeyPct * 100}%` }} /></div>
         </div>
       </header>
       <Flash msg={saved} />
+      <JourneyHero today={today} start={roadmap.start} totalWeeks={roadmap.totalWeeks || 24} day={roadmap.day} phase={roadmap.current?.name} game={game} />
 
       <div className="bento">
         <section className="card glow span-5">

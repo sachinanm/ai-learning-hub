@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   if (!config.calendarToken || token !== config.calendarToken) return new Response("Not found", { status: 404 });
   const events = await getEvents();
   const now = fmt(new Date());
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Learning Hub//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:AI Learning Hub"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Questline//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Questline"];
   for (const e of events) {
     const d = e.data;
     lines.push("BEGIN:VEVENT", `UID:${encodeURIComponent(e.path)}@ai-learning-hub`, `DTSTAMP:${now}`, `SUMMARY:${esc(d.title ?? e.name)}`);

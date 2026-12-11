@@ -1,17 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import Magnify from "./Magnify";
+import { iconFor } from "@/lib/techicons";
 
 type Tech = { name: string; short: string; cat: string; ring: "core" | "working" | "awareness" | "bonus"; level: string; why: string; group: string; cert: string; done: number; total: number };
 const RING_LABEL = { core: "Core · use daily", working: "Working · can build", awareness: "Awareness · can explain", bonus: "Bonus · later" } as const;
-const ICON: Record<string, string> = {
-  python: "🐍", sql: "🗃️", typescript: "🟦", rust: "🦀", pydantic: "📐", pytest: "🧪", httpx: "🌐", fastapi: "⚡", pandas: "🐼", numpy: "🔢", "scikit-learn": "📊", pytorch: "🔥",
-  hugging: "🤗", streamlit: "🖥️", polars: "🐻‍❄️", claude: "🧠", openai: "💬", "open-weight": "🦙", embedding: "🧲", speech: "🎙️", qdrant: "🗄️", pgvector: "🐘", redis: "🟥", bm25: "🔎",
-  pinecone: "🌲", neo4j: "🕸️", "raw": "🔁", orchestration: "🎼", langgraph: "🕸️", mcp: "🔌", "claude agent": "🛠️", crewai: "👥", a2a: "📡", "custom eval": "📏", ragas: "🧮",
-  langfuse: "🔭", guardrails: "🛡️", vllm: "🚀", ollama: "🦙", quantization: "🪶", aws: "☁️", docker: "🐳", "github actions": "🔁", git: "🌿", linux: "🐚", kubernetes: "☸️",
-  terraform: "🧱", bedrock: "🪨", sagemaker: "🧪", lambda: "λ", ec2: "🖥️", ecs: "📦", s3: "🪣", dynamodb: "⚡", rds: "🐘", iam: "🔐", vpc: "🛰️", cloudwatch: "📈", "api gateway": "🚪", sqs: "📨", sns: "📣", "step functions": "🪜", kms: "🔑", cloudfront: "🌍", opensearch: "🔎", "global infra": "🌐", "shared resp": "🤝", "well-architected": "🏛️", cost: "💰", "least privilege": "🔐", azure: "🔷", "message queues": "📨", kafka: "📮", spark: "✨", "claude code": "⌨️", "agent skills": "📜", mlflow: "🧬",
-};
-const iconFor = (n: string) => { const l = n.toLowerCase(); const k = Object.keys(ICON).sort((a, b) => b.length - a.length).find((k) => l.startsWith(k) || l.includes(k)); return k ? ICON[k] : "✦"; };
 
 const AWS_CATS = ["AWS Concepts", "AWS Services"];
 
@@ -28,32 +21,44 @@ export default function TechOrbit({ items: all }: { items: Tech[] }) {
   const [spin, setSpin] = useState(true);
   const go = (m: "all" | "aws") => { setMode(m); setFocus(null); setSel(null); };
 
-  // Orbits: in AWS mode concepts form the inner circle and services the outer ones.
-  const orbitOf = (t: Tech): number => mode === "aws"
-    ? (t.cat === "AWS Concepts" ? 0.36 : t.ring === "awareness" ? 0.92 : 0.68)
-    : { core: 0.3, working: 0.56, awareness: 0.78, bonus: 0.95 }[t.ring];
+  // Bands: each ring of the plan gets a band of the disc; crowded bands use 2-3 staggered tracks.
+  const BANDS: Record<string, [number, number, number, string]> = mode === "aws"
+    ? { c: [0.26, 0.42, 44, "concepts"], s: [0.52, 0.72, 42, "services"], m: [0.82, 0.97, 40, "more services"] }
+    : { core: [0.26, 0.44, 44, "core"], working: [0.56, 0.75, 42, "working"], awareness: [0.86, 0.98, 40, "awareness · bonus"] };
+  const bandOf = (t: Tech) => mode === "aws" ? (t.cat === "AWS Concepts" ? "c" : t.ring === "awareness" ? "m" : "s") : t.ring === "bonus" ? "awareness" : t.ring;
   const placed = useMemo(() => {
-    const groups = new Map<number, Tech[]>();
-    for (const t of items) groups.set(orbitOf(t), [...(groups.get(orbitOf(t)) ?? []), t]);
+    const groups = new Map<string, Tech[]>();
+    for (const t of items) groups.set(bandOf(t), [...(groups.get(bandOf(t)) ?? []), t]);
     const out: (Tech & { x: number; y: number; pd: number })[] = [];
     let k = 0;
-    for (const [r, list] of [...groups].sort((a, b) => a[0] - b[0])) {
-      list.sort((a, b) => cats.indexOf(keyOf(a)) - cats.indexOf(keyOf(b)));
-      const circ = Math.PI * r * 760; // px at full size
-      const base = r < 0.4 ? 66 : r < 0.6 ? 58 : r < 0.8 ? 52 : 48;
-      // Crowded orbit: stagger planets on two tracks (zig-zag) to double the room.
-      const zig = (circ / list.length) < base * 0.95;
-      const pd = Math.max(40, Math.min(base, (circ / list.length) * (zig ? 1.6 : 0.92)));
-      const off = -90 + k++ * 13;
-      list.forEach((t, i) => {
-        const a = ((off + (360 * i) / list.length) * Math.PI) / 180;
-        const rr = zig ? r + (i % 2 ? 0.055 : -0.055) : r;
-        out.push({ ...t, x: 50 + Math.cos(a) * rr * 50, y: 50 + Math.sin(a) * rr * 50, pd });
+    for (const [key, [r0, r1, pd]] of Object.entries(BANDS)) {
+      const list = (groups.get(key) ?? []).sort((a, b) => (a.ring === "bonus" ? 1 : 0) - (b.ring === "bonus" ? 1 : 0) || cats.indexOf(keyOf(a)) - cats.indexOf(keyOf(b)));
+      if (!list.length) continue;
+      const need = pd + 40; // px per planet incl. its label
+      let tracks = 1;
+      for (; tracks < 2; tracks++) {
+        const radii = Array.from({ length: tracks }, (_, j) => tracks === 1 ? (r0 + r1) / 2 : r0 + ((r1 - r0) * j) / (tracks - 1));
+        if (radii.reduce((acc, r) => acc + Math.PI * r * 820, 0) >= list.length * need) break;
+      }
+      const radii = Array.from({ length: tracks }, (_, j) => tracks === 1 ? (r0 + r1) / 2 : r0 + ((r1 - r0) * j) / (tracks - 1));
+      const sumR = radii.reduce((x, y) => x + y, 0);
+      // Share planets between tracks by circumference.
+      const counts = radii.map((r) => Math.floor((list.length * r) / sumR));
+      for (let left = list.length - counts.reduce((x, y) => x + y, 0), j = tracks - 1; left > 0; left--, j = (j - 1 + tracks) % tracks) counts[j]++;
+      let idx = 0;
+      radii.forEach((r, j) => {
+        const n = counts[j];
+        const off = -90 + k * 11 + (j * 180) / Math.max(1, n);
+        for (let i = 0; i < n; i++, idx++) {
+          const a = ((off + (360 * i) / n) * Math.PI) / 180;
+          out.push({ ...list[idx], x: 50 + Math.cos(a) * r * 50, y: 50 + Math.sin(a) * r * 50, pd });
+        }
       });
+      k++;
     }
     return out;
   }, [items, cats, mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rings = mode === "aws" ? [[0.92, "more services"], [0.68, "services"], [0.36, "concepts"]] as const : [[0.95, "bonus"], [0.78, "awareness"], [0.56, "working"], [0.3, "core"]] as const;
+  const rings = Object.values(BANDS).map(([r0, r1, , label]) => [r1 + 0.03 > 1 ? 1 : r1 + 0.03, label] as const).reverse();
 
   const lit = items.filter((t) => t.done > 0).length;
   return (
@@ -105,7 +110,7 @@ export default function TechOrbit({ items: all }: { items: Tech[] }) {
 
       <div className={`orbit ${spin ? "spin" : ""} ${mode === "aws" ? "aws" : ""}`} key={mode}>
         {rings.map(([r, label]) => (
-          <div key={label} className={`orbit-ring ${r < 0.4 ? "r-core" : ""}`} style={{ width: `${r * 100}%`, height: `${r * 100}%` }}><span>{label}</span></div>
+          <div key={label} className={`orbit-ring ${r < 0.5 ? "r-core" : ""}`} style={{ width: `${r * 100}%`, height: `${r * 100}%` }}><span>{label}</span></div>
         ))}
         <div className="orbit-sun" onClick={() => mode === "aws" && go("all")}>{mode === "aws" ? "AWS" : "You"}</div>
         <Magnify selector=".planet" radius={110} max={0.45} className="orbit-layer">
@@ -115,7 +120,7 @@ export default function TechOrbit({ items: all }: { items: Tech[] }) {
               style={{ left: `${t.x}%`, top: `${t.y}%`, ["--h" as string]: hue(keyOf(t)), ["--i" as string]: i, ["--pd" as string]: `${t.pd}px` }}
               onClick={() => setSel(sel?.name === t.name ? null : t)} onDoubleClick={() => mode === "all" && /^aws\b/i.test(t.name) && go("aws")} aria-label={t.name}>
               <span className="pl-ico">{iconFor(t.name)}</span>
-              <span className="pl-name">{t.short}</span>
+              <span className="pl-name">{(t.short || t.name).length > 14 ? (t.short || t.name).split(/\s*[/(]|\s+or\s+|\s+\+\s+/)[0].slice(0, 14) : (t.short || t.name)}</span>
             </button>
           ))}
         </Magnify>

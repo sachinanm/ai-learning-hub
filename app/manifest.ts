@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AI Learning Hub",
-    short_name: "Learning Hub",
+    name: "Questline",
+    short_name: "Questline",
     description: "Daily AI engineering tracker: focus timer, check-ins, roadmap, notes and wins.",
     start_url: "/",
     display: "standalone",

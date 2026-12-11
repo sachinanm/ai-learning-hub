@@ -17,7 +17,7 @@ export default function Nav() {
   return (
     <>
       <aside className="sidebar">
-        <Link href="/" className="brand"><span className="logo">AI</span>Learning Hub</Link>
+        <Link href="/" className="brand"><span className="logo">Q</span>Questline</Link>
         {GROUPS.map((g) => (
           <nav key={g.label} className="navgroup">
             <div className="label">{g.label}</div>
@@ -29,6 +29,7 @@ export default function Nav() {
         <div className="spacer" />
         <ThemeToggle />
         <nav className="navgroup">
+          <Link href="/welcome" className="navlink"><span className="ico">⌂</span>Home page</Link>
           <Link href="/portfolio" target="_blank" className="navlink"><span className="ico">↗</span>Public portfolio</Link>
           <form action="/api/auth/logout" method="post"><button className="ghost small" style={{ width: "100%" }}>Sign out</button></form>
         </nav>

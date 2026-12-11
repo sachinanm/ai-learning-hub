@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import LoginSheet from "@/components/LoginSheet";
+import { isAuthed } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "AI Learning Hub · turn daily learning into a career", description: "A gamified learning dashboard: level map, focus timer, daily AI topic, projects and a public portfolio that builds itself." };
+export const metadata: Metadata = { title: "Questline · your career, played as a game", description: "A gamified learning dashboard: level map, focus timer, daily AI topic, projects and a public portfolio that builds itself." };
 
 const LEVELS = [["🐍", "Python Forge"], ["🏗️", "Python Projects"], ["📚", "RAG Quest"], ["🤖", "Agent Arena"], ["🥋", "ML Dojo"], ["🏰", "Production"], ["🗼", "System Design"], ["☁️", "Cloud"]];
 const FEATURES = [
@@ -14,14 +16,15 @@ const FEATURES = [
 ];
 const STEPS = [["1", "Plan", "Your roadmap lives as plain Markdown in your own Obsidian vault."], ["2", "Do", "Tick skills, run focus sessions, log what you built."], ["3", "Show", "Progress, projects and wins flow into a public portfolio."]];
 
-export default function Welcome() {
+export default async function Welcome() {
+  const authed = await isAuthed();
   return (
     <div className="landing">
       <nav className="ld-nav">
-        <span className="brand"><span className="logo">AI</span> Learning Hub</span>
+        <span className="brand"><span className="logo">Q</span> Questline</span>
         <span className="ld-nav-r">
           <Link href="/portfolio">Live example</Link>
-          <Link href="/login" className="button">Sign in</Link>
+          <LoginSheet label="Sign in" className="button" authed={authed} />
         </span>
       </nav>
 
@@ -31,7 +34,7 @@ export default function Welcome() {
         <h1>Turn daily learning into a <span className="grad-text">career jump</span></h1>
         <p className="ld-sub">A gamified dashboard for becoming an AI engineer. One clear mission a day, real projects, and a portfolio that builds itself while you learn.</p>
         <div className="ld-cta">
-          <Link href="/login" className="button big">Start today&apos;s mission →</Link>
+          <LoginSheet label="Start today's mission →" className="button big" authed={authed} />
           <Link href="/portfolio" className="button ghost big">See a live journey</Link>
         </div>
         <div className="ld-map" aria-hidden>
@@ -65,7 +68,7 @@ export default function Welcome() {
 
       <section className="ld-final">
         <h2>Day 1 starts with one small win.</h2>
-        <Link href="/login" className="button big">Open my dashboard →</Link>
+        <LoginSheet label="Open my dashboard →" className="button big" authed={authed} />
       </section>
       <footer className="ld-foot muted small">Built with Next.js · data lives in your own Markdown vault · <Link href="/portfolio">public portfolio</Link></footer>
     </div>
