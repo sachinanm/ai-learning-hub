@@ -1,4 +1,4 @@
-# CLAUDE.md — AI Learning Hub
+# CLAUDE.md — Questline (repo: ai-learning-hub)
 
 Guidance for Claude (and any coding agent) working in this repo. Read this first.
 
@@ -43,11 +43,15 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 | Discussions | `19-Discussions/<date>-<slug>.md` | replies appended as `### YYYY-MM-DD HH:MM · Author` |
 | Wins (resume) | `07 Career/Wins-Log.md` | table `Date \| Win \| Category \| Evidence \| Public` |
 | Portfolio | `20-Portfolio/Profile.md` (`published: true` to show), `20-Portfolio/Projects/*.md` (`public: true`) |
+| Win candidates (mentor-flagged) | `07 Career/Win-Candidates.md` | lines `- [ ] YYYY-MM-DD \| Win \| Category \| Evidence`; `/wins` logs with one tap and ticks the line |
+| Posts | `09 Build in Public/YYYY-MM-DD - Platform - Title.md` | front matter `type: social-post, platform: LinkedIn\|X\|Both, status: idea\|draft\|ready\|posted, post-date, link`; app never posts |
+| Certifications | `07 Career/Certification Roadmap (2026-12-11).md` | table rows `\| [ ] \| When \| Cert \| Cost \| Why \|` (When `Skip` hidden, `Optional` = optional) |
+| DSA tracker | `00-Dashboard/DSA-Tracker.md` | lines `- Pattern: n/total` |
 | Agent queue | `21-Agents/Queue/*.md` | front matter `agent, kind, title, target, created, status: pending\|approved\|rejected` |
 
 ## Pages
 
-`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (gamified level map) · `/skills` (tech-stack wall + skills by area, dock-style magnify) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/wins` · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
+`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (gamified level map) · `/skills` (tech-stack wall + skills by area, dock-style magnify) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/practice` (DSA board + cert medals) · `/wins` (tap-to-log) · `/posts` (LinkedIn/X pipeline) · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
 
 ## Auth and security
 

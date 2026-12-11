@@ -956,3 +956,8 @@ body { background: transparent !important; }
 .orb-goal i { display: block; height: 100%; background: var(--grad); transition: width .6s; }
 @media (prefers-reduced-motion: reduce) { .wave, .bubble-up, .orb-stage { animation: none !important; } }
 .orb-sub { background: color-mix(in srgb, var(--panel-solid) 75%, transparent); padding: 1px 8px; border-radius: 999px; margin-top: .15rem; }
+.xp-float { position: fixed; z-index: 2000; translate: -50% 0; pointer-events: none; font: 800 .95rem var(--mono); white-space: nowrap; padding: .2rem .6rem; border-radius: 999px; background: var(--grad); color: var(--on-accent); box-shadow: 0 8px 20px -6px rgba(var(--accent-rgb), .6); animation: xpUp 1.2s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes xpUp { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { transform: translateY(-18px) scale(1.1); opacity: 1; } 100% { transform: translateY(-70px) scale(1); opacity: 0; } }
+.xp-confetti { position: fixed; z-index: 1999; pointer-events: none; }
+.xp-confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; background: hsl(calc(var(--i) * 17) 85% 60%); --a: calc(var(--i) * 16.36deg); animation: xpConf 1.3s cubic-bezier(.15,.8,.3,1) forwards; }
+@keyframes xpConf { from { transform: rotate(var(--a)) translateY(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(-110px) rotate(300deg); opacity: 0; } }
