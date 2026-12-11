@@ -3,7 +3,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import type { Objective } from "@/lib/vault";
 
 const ICONS: [RegExp, string, string][] = [
-  [/^python/i, "🐍", "Python"], [/^dsa/i, "🧩", "DSA"], [/^(💬|discuss|topic)/i, "💬", "Discuss"],
+  [/^(ay\b|angela|warm)/i, "🔥", "Warm-up · 100 Days"], [/^python/i, "🐍", "Python"], [/^dsa/i, "🧩", "DSA"], [/^(💬|discuss|topic)/i, "💬", "Discuss"],
   [/^(quest|project|build)/i, "⚔️", "Build"], [/^(review|retro)/i, "🔁", "Review"], [/^(boss|capstone|demo)/i, "🐉", "Boss"],
   [/^(rest|break)/i, "🌙", "Rest"], [/^(post|share|linkedin)/i, "📣", "Share"], [/^(read|watch)/i, "📺", "Watch"],
 ];
@@ -32,7 +32,7 @@ export default function MissionTiles({ o, back, label }: { o: Objective; back: s
       <div className="mt-grid">
         {parts.map((p, i) => {
           const hit = ICONS.find(([re]) => re.test(p.replace(/^[^\w💬]+/u, "")) || re.test(p));
-          const body = hit ? p.replace(/^(💬\s*)?[A-Za-z ]+:\s*/u, "").replace(/^💬\s*/u, "") : p;
+          const body = hit ? p.replace(/^AY warm-up\s*/i, "Angela Yu ").replace(/^(💬\s*)?[A-Za-z ]+:\s*/u, "").replace(/^💬\s*/u, "") : p;
           return (
             <div key={i} className="mt-tile" style={{ ["--i" as string]: i }}>
               <span className="mt-ico">{hit?.[1] ?? "✦"}</span>
