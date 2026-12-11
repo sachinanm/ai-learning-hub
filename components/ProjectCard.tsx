@@ -11,7 +11,7 @@ export default function ProjectCard({ p, editable = false }: { p: P; editable?: 
   const status = p.data.status ?? "planned";
   const statusIcon = status === "shipped" ? "🚀" : status === "in-progress" ? "⚙️" : "🗺️";
   return (
-    <article className={`card project-card ${p.data.flagship ? "flagship glow" : ""}`}>
+    <article data-tilt className={`card project-card ${p.data.flagship ? "flagship glow" : ""}`}>
       <div className="pc-top">
         <Ring value={p.progress} size={64} stroke={6} label={`${Math.round(p.progress * 100)}%`} />
         <div style={{ flex: 1, minWidth: 0 }}>

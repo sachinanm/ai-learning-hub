@@ -24,7 +24,7 @@ export default function JourneyHero({ today, start, totalWeeks, day, phase, game
   const shown = started ? Math.max(pct, 0.012) : 0;
 
   return (
-    <section className="journey-hero">
+    <section className="journey-hero glass" data-tilt>
       <div className="jh-ring" title={`${Math.round(pct * 100)}% of the journey`}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <defs>
