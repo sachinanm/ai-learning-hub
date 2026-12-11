@@ -1,4 +1,5 @@
 import DayCheck from "./DayCheck";
+import MissionGrid from "./MissionGrid";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Objective } from "@/lib/vault";
 
@@ -7,6 +8,8 @@ const ICONS: [RegExp, string, string][] = [
   [/^(quest|project|build)/i, "⚔️", "Build"], [/^(review|retro)/i, "🔁", "Review"], [/^(boss|capstone|demo)/i, "🐉", "Boss"],
   [/^(rest|break)/i, "🌙", "Rest"], [/^(post|share|linkedin)/i, "📣", "Share"], [/^(read|watch)/i, "📺", "Watch"],
 ];
+
+const HUE: Record<string, number> = { "Warm-up · 100 Days": 20, Python: 140, "Jarvis Lab": 265, DSA: 175, Discuss: 200, Build: 30, Review: 45, Boss: 0, Rest: 230, Share: 330, Watch: 290 };
 
 /** Splits a day line ("**Sat Dec 12 (Day 1):** Python: … · DSA: … · 💬 …") into visual tiles. One checkbox for the day. */
 export default function MissionTiles({ o, back, label }: { o: Objective; back: string; label?: string }) {
@@ -24,12 +27,12 @@ export default function MissionTiles({ o, back, label }: { o: Objective; back: s
           {day && <div className="muted small">{head.replace(/\s*\(Day\s*\d+\)/i, "")}</div>}
         </div>
       </div>
-      <div className="mt-grid">
+      <MissionGrid id={String(o.line) + ":" + (head || "")}>
         {parts.map((p, i) => {
           const hit = ICONS.find(([re]) => re.test(p.replace(/^[^\w💬]+/u, "")) || re.test(p));
           const body = hit ? p.replace(/^AY warm-up\s*/i, "Angela Yu ").replace(/^(💬\s*)?[A-Za-z ]+:\s*/u, "").replace(/^💬\s*/u, "") : p;
           return (
-            <div key={i} className="mt-tile" style={{ ["--i" as string]: i }}>
+            <div key={i} className="mt-tile" style={{ ["--i" as string]: i, ["--h" as string]: HUE[hit?.[2] ?? ""] ?? 250 }}>
               <span className="mt-ico">{hit?.[1] ?? "✦"}</span>
               <div>
                 <div className="mt-kind">{hit?.[2] ?? "Task"}</div>
@@ -38,7 +41,7 @@ export default function MissionTiles({ o, back, label }: { o: Objective; back: s
             </div>
           );
         })}
-      </div>
+      </MissionGrid>
     </div>
   );
 }
