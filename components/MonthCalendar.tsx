@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { addDays, parseISO } from "@/lib/dates";
+import { dayTheme } from "@/lib/daytheme";
 
-export type DayInfo = { hours?: number; objective?: string; objectiveDone?: boolean; events?: { title: string; kind?: string; time?: string }[] };
+export type DayInfo = { hours?: number; objective?: string; raw?: string; dayN?: number; objectiveDone?: boolean; events?: { title: string; kind?: string; time?: string }[] };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -19,14 +20,44 @@ export default function MonthCalendar({ month, today, days, target, linkBase }: 
     const info = days[d] ?? {};
     const h = info.hours ?? 0;
     const lvl = h <= 0 ? 0 : h < target * 0.34 ? 1 : h < target * 0.67 ? 2 : h < target ? 3 : 4;
+    const th = info.raw ? dayTheme(info.raw) : null;
+    const col = i % 7, row = Math.floor(i / 7);
+    const out = d.slice(0, 7) !== month;
+    const pct = Math.min(1, h / target);
     cells.push(
-      <div key={d} className={`cal-day ${info.events?.length ? "has-event" : ""} ${d.slice(0, 7) !== month ? "out" : ""} ${d === today ? "today" : ""} ${d < today && h === 0 && info.objective ? "missed" : ""}`}>
+      <div key={d} tabIndex={out ? -1 : 0} style={th ? { ["--h" as string]: th.hue } : undefined}
+        className={`cal-day ${th ? `themed k-${th.kind.toLowerCase()}` : ""} ${info.events?.length ? "has-event" : ""} ${out ? "out" : ""} ${d === today ? "today" : ""} ${d < today ? "past" : ""} ${info.objectiveDone ? "done" : ""} ${d < today && h === 0 && info.objective && !info.objectiveDone ? "missed" : ""} ${col < 2 ? "pl" : col > 4 ? "pr" : ""} ${row > 2 ? "pu" : ""}`}>
         <div className="cal-top">
           <span className="cal-num">{Number(d.slice(8))}</span>
-          {h > 0 && <span className={`cal-hours h${lvl}`}>{h}h</span>}
+          {info.dayN ? <span className="cal-dn">D{info.dayN}</span> : null}
+          {h > 0 && <span className={`cal-hours h${lvl}`} style={{ ["--p" as string]: pct }}>{h}h</span>}
         </div>
-        {info.objective && <div className={`cal-topic ${info.objectiveDone ? "done" : ""}`} title={info.objective}>{info.objectiveDone ? "✓ " : ""}{info.objective}</div>}
-        {info.events?.map((e, j) => <div key={j} className={`cal-event k-${e.kind ?? "other"}`} title={`${e.time ?? ""} ${e.title}`}>{e.time && <b>{e.time} </b>}{e.title}</div>)}
+        {th && (
+          <div className="cal-body">
+            <span className="cal-emoji" aria-hidden>{info.objectiveDone ? "✅" : th.emoji}</span>
+            <span className="cal-title">{th.title}</span>
+            {th.badges.length > 0 && <span className="cal-badges">{th.badges.join("")}</span>}
+          </div>
+        )}
+        {!th && info.objective && <div className={`cal-topic ${info.objectiveDone ? "done" : ""}`}>{info.objective}</div>}
+        {info.events?.map((e, j) => <div key={j} className={`cal-event k-${e.kind ?? "other"}`}>{e.time && <b>{e.time} </b>}{e.title}</div>)}
+        {(th || info.events?.length || h > 0) && !out && (
+          <div className="cal-pop" role="tooltip">
+            <div className="cp-head">
+              <span className="cp-emoji">{th?.emoji ?? "📅"}</span>
+              <div>
+                <div className="cp-date">{parseISO(d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" })}{info.dayN ? ` · Day ${info.dayN}` : ""}</div>
+                <b>{th?.title ?? "Free day"}</b>
+              </div>
+            </div>
+            {th && <ul className="cp-parts">{th.parts.map((p, k) => <li key={k} style={{ ["--k" as string]: k }}><span>{p.icon}</span>{p.text}</li>)}</ul>}
+            {info.events?.map((e, j) => <div key={j} className="cp-ev">📌 {e.time && <b>{e.time} </b>}{e.title}</div>)}
+            <div className="cp-foot">
+              <span className="cp-bar"><i style={{ width: `${pct * 100}%` }} /></span>
+              <span>{h ? `${h}h of ${target}h` : d > today ? "Upcoming" : d === today ? "Today" : "No hours logged"}{info.objectiveDone ? " · done ✓" : ""}</span>
+            </div>
+          </div>
+        )}
       </div>,
     );
   }
