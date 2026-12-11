@@ -122,3 +122,47 @@ export async function logWinFast(win: string, category: string, evidence: string
     return { ok: true };
   } catch (e) { return err(e); }
 }
+
+/** Create a post draft in 09 Build in Public. Nothing is ever published by the app; Sachin posts it himself. */
+export async function createPostFast(title: string, platform: string, text: string, status: string): Promise<Res> {
+  await requireAuth();
+  const { writeFile } = await import("@/lib/store");
+  const { frontmatter } = await import("@/lib/vault");
+  const { todayISO, fileTitle } = await import("@/lib/dates");
+  const { POSTS_DIR, STATUSES } = await import("@/lib/posts");
+  const t = title.trim().slice(0, 100) || text.trim().split("\n")[0].slice(0, 60) || "Untitled post";
+  const pf = ["LinkedIn", "X", "Both"].includes(platform) ? platform : "LinkedIn";
+  const st = (STATUSES as readonly string[]).includes(status) ? status : "draft";
+  const date = todayISO();
+  try {
+    const path = `${POSTS_DIR}/${date} - ${pf} - ${fileTitle(t)}.md`;
+    await writeFile(path, `${frontmatter({ type: "social-post", platform: pf, status: st, "post-date": date })}\n# ${t}\n\n${text.trim()}\n`, `post ${st}: ${t.slice(0, 40)}`);
+    revalidatePath("/posts");
+    return { ok: true, raw: path };
+  } catch (e) { return err(e); }
+}
+
+/** Move a post along idea → draft → ready → posted (optionally with the live link). Only touches front matter lines. */
+export async function setPostStatusFast(path: string, status: string, link?: string): Promise<Res> {
+  await requireAuth();
+  const { POSTS_DIR, STATUSES } = await import("@/lib/posts");
+  if (!path.startsWith(`${POSTS_DIR}/`) || path.includes("..") || !path.endsWith(".md")) return { ok: false, error: "Bad path" };
+  if (!(STATUSES as readonly string[]).includes(status)) return { ok: false, error: "Bad status" };
+  const url = link && /^https?:\/\//i.test(link.trim()) ? link.trim() : "";
+  try {
+    await updateFile(path, (cur) => {
+      if (!cur) throw new Error("Post not found");
+      const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+      const m = cur.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!m) throw new Error("Post has no front matter");
+      let fm = m[1].split(/\r?\n/).filter((l) => !/^status:/.test(l) && !(url && /^link:/.test(l)));
+      fm.push(`status: ${status}`);
+      if (url) fm.push(`link: ${JSON.stringify(url)}`);
+      if (status === "posted" && !fm.some((l) => /^posted-at:/.test(l))) fm.push(`posted-at: ${JSON.stringify(new Date().toISOString().slice(0, 16))}`);
+      fm = fm.filter(Boolean);
+      return cur.replace(m[0], `---${eol}${fm.join(eol)}${eol}---`);
+    }, `post → ${status}`);
+    revalidatePath("/posts");
+    return { ok: true };
+  } catch (e) { return err(e); }
+}
