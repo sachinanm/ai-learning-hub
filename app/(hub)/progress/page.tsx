@@ -5,7 +5,7 @@ import { readFile } from "@/lib/store";
 import { getWeeks } from "@/lib/vault";
 import { CURRICULUM, getRoadmap } from "@/lib/roadmap";
 import { getGameMap, hueOf, type Level } from "@/lib/gamemap";
-import { toggleSkillAction } from "@/app/(hub)/actions";
+import SkillChip from "@/components/SkillChip";
 import Radar from "@/components/Radar";
 import Ring from "@/components/Ring";
 import Flash from "@/components/Flash";
@@ -123,17 +123,7 @@ export default async function Progress({ searchParams }: { searchParams: Promise
               <div className="skill-area" style={{ ["--h" as string]: hueOf(g) }}>{g}</div>
               <div className="skill-grid">
                 {sel.skills.filter((s) => s.area === g).map((s, i) => (
-                  <form key={s.line} action={toggleSkillAction} className={`skill ${s.done ? "done" : ""} ${s.star ? "star" : ""}`} style={{ ["--h" as string]: hueOf(s.area), ["--i" as string]: i }}>
-                    <input type="hidden" name="line" value={s.line} />
-                    <input type="hidden" name="raw" value={s.raw} />
-                    <input type="hidden" name="level" value={sel.n} />
-                    <button title={s.note || s.name} aria-label={`${s.done ? "Unmark" : "Mark"} ${s.name}`}>
-                      <span className="skill-check">{s.done ? "✓" : s.star ? "★" : ""}</span>
-                      <span className="skill-name">{s.name}</span>
-                      {s.ex && <span className="skill-ex" aria-hidden>🏋️</span>}
-                      {(s.note || s.ex) && <span className="skill-tip">{s.note}{s.ex && <><br /><b>🏋️ Practice:</b> {s.ex}</>}</span>}
-                    </button>
-                  </form>
+                  <SkillChip key={s.line} line={s.line} raw={s.raw} done={s.done} star={s.star} name={s.name} note={s.note} ex={s.ex} link={s.link} hue={hueOf(s.area)} i={i} />
                 ))}
               </div>
             </div>

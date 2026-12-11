@@ -19,7 +19,7 @@ export const AREA_HUE: Record<string, number> = {
 };
 export const hueOf = (area: string) => AREA_HUE[area] ?? 250;
 
-export type Skill = { line: number; raw: string; done: boolean; star: boolean; name: string; area: string; note: string; ex: string };
+export type Skill = { line: number; raw: string; done: boolean; star: boolean; name: string; area: string; note: string; ex: string; link: string };
 export type Level = {
   n: number; name: string; fromWeek: number; toWeek: number; start: string; end: string;
   emoji: string; goal: string; quests: { name: string; done: string }[]; boss: string; bossDone: string; badge: string; skills: Skill[];
@@ -68,11 +68,14 @@ export function parseGameMap(md: string, today = todayISO(), file = GAME_MAP): G
       const am = body.match(/\[([^\]]+)\]/);
       const area = am ? am[1].trim() : "Other";
       if (am) body = body.replace(am[0], "");
+      let link = "";
+      const lm = body.match(/\s*\|\s*link\s*:\s*(https?:\/\/\S+)/i);
+      if (lm) { link = lm[1]; body = body.replace(lm[0], ""); }
       let ex = "";
       const exm = body.match(/\s*\|\s*ex(?:ercise)?\s*:\s*(.+)$/i);
       if (exm) { ex = plain(exm[1]).trim(); body = body.slice(0, exm.index); }
       const [name, ...rest] = plain(body).split(/:\s+/);
-      L.skills.push({ line: i, raw, done: s[1] !== " ", star, name: name.trim(), area, note: rest.join(": ").trim(), ex });
+      L.skills.push({ line: i, raw, done: s[1] !== " ", star, name: name.trim(), area, note: rest.join(": ").trim(), ex, link: link || learnLink(name.trim(), area) });
     }
   });
 
@@ -101,4 +104,14 @@ export function parseGameMap(md: string, today = todayISO(), file = GAME_MAP): G
 export async function getGameMap(today = todayISO()) {
   const md = await readFile(GAME_MAP);
   return md ? parseGameMap(md, today) : null;
+}
+
+/** Default "learn this" link when the skill line has no `| link:` of its own. */
+export function learnLink(name: string, area: string): string {
+  const q = (t: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(t)}`;
+  if (area === "DSA") return /neetcode/i.test(name) ? "https://neetcode.io/roadmap" : `https://neetcode.io/practice?search=${encodeURIComponent(name)}`;
+  if (area === "Python") return q(`${name} python krish naik`);
+  if (area === "ML") return q(`${name} krish naik`);
+  if (area === "Cloud") return q(`${name} aws`);
+  return q(`${name} explained ${area === "Career" ? "" : "AI engineering"}`.trim());
 }

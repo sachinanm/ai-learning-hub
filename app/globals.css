@@ -358,3 +358,11 @@ html { transition: background-color .3s; }
 .ring-stat .label { color: var(--muted); font-size: .8rem; }
 .ring-stat .big { font-size: 1.25rem; font-weight: 750; }
 .skill-ex { font-size: .8rem; margin-left: -.15rem; }
+.skill-err { display: block; font-size: .72rem; color: var(--bad-text); margin-top: .2rem; max-width: 320px; }
+.mission-tiles .mt-head { position: relative; }
+.skill { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.skill-link { margin-left: -1.6rem; z-index: 1; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%; font-size: .75rem; opacity: 0; transition: opacity .15s; color: hsl(var(--h) 75% var(--tl)); }
+.skill:hover .skill-link, .skill-link:focus { opacity: 1; }
+.skill button { padding-right: 1.9rem; }
+@media (hover: none) { .skill-link { opacity: .8; } }
+.skill-err { flex-basis: 100%; }

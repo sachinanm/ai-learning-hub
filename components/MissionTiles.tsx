@@ -1,4 +1,4 @@
-import { toggleObjectiveAction } from "@/app/(hub)/actions";
+import DayCheck from "./DayCheck";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Objective } from "@/lib/vault";
 
@@ -17,12 +17,7 @@ export default function MissionTiles({ o, back, label }: { o: Objective; back: s
   return (
     <div className={`mission-tiles ${o.done ? "done" : ""}`}>
       <div className="mt-head">
-        <form action={toggleObjectiveAction}>
-          <input type="hidden" name="line" value={o.line} />
-          <input type="hidden" name="text" value={o.text} />
-          <input type="hidden" name="back" value={back} />
-          <button className="mt-check" aria-label={o.done ? "Mark day not done" : "Mark day done"}>{o.done ? "✓" : ""}</button>
-        </form>
+        <DayCheck line={o.line} text={o.text} done={o.done} />
         <div>
           {label && <div className="muted small mono">{label}</div>}
           <div className="mt-day">{day ? <>Day <span className="grad-text">{day}</span></> : head}</div>
