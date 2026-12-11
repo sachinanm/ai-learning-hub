@@ -166,3 +166,43 @@ export async function setPostStatusFast(path: string, status: string, link?: str
     return { ok: true };
   } catch (e) { return err(e); }
 }
+
+/** Save a find (reel / video / post / PDF link) to 16-Resources/Finds. */
+export async function addFindFast(url: string, title: string, area: string, note: string): Promise<Res> {
+  await requireAuth();
+  const { writeFile } = await import("@/lib/store");
+  const { frontmatter } = await import("@/lib/vault");
+  const { todayISO, fileTitle } = await import("@/lib/dates");
+  const { FINDS_DIR, sourceOf } = await import("@/lib/finds");
+  const u = /^https?:\/\//i.test(url.trim()) ? url.trim() : "";
+  const t = title.trim().slice(0, 100) || (u ? `${sourceOf(u)} find` : note.trim().split("\n")[0].slice(0, 60)) || "Find";
+  const now = new Date();
+  const hm = new Intl.DateTimeFormat("en-GB", { timeZone: process.env.APP_TZ ?? "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).replace(":", "");
+  const date = todayISO();
+  try {
+    const path = `${FINDS_DIR}/${date} ${hm} - ${fileTitle(t)}.md`;
+    await writeFile(path, `${frontmatter({ type: "find", source: sourceOf(u), url: u, area: area.slice(0, 40), status: "inbox", created: date })}\n# ${t}\n\n${note.trim()}\n`, `find: ${t.slice(0, 40)}`);
+    revalidatePath("/finds");
+    return { ok: true, raw: path };
+  } catch (e) { return err(e); }
+}
+
+export async function setFindStatusFast(path: string, status: string): Promise<Res> {
+  await requireAuth();
+  const { FINDS_DIR, FIND_STATUSES } = await import("@/lib/finds");
+  if (!path.startsWith(`${FINDS_DIR}/`) || path.includes("..") || !path.endsWith(".md")) return { ok: false, error: "Bad path" };
+  if (!(FIND_STATUSES as readonly string[]).includes(status)) return { ok: false, error: "Bad status" };
+  try {
+    await updateFile(path, (cur) => {
+      if (!cur) throw new Error("Find not found");
+      const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+      const m = cur.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!m) throw new Error("No front matter");
+      const fm = m[1].split(/\r?\n/).filter((l) => !/^status:/.test(l));
+      fm.push(`status: ${status}`);
+      return cur.replace(m[0], `---${eol}${fm.join(eol)}${eol}---`);
+    }, `find → ${status}`);
+    revalidatePath("/finds");
+    return { ok: true };
+  } catch (e) { return err(e); }
+}

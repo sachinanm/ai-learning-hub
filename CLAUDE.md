@@ -47,11 +47,12 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 | Posts | `09 Build in Public/YYYY-MM-DD - Platform - Title.md` | front matter `type: social-post, platform: LinkedIn\|X\|Both, status: idea\|draft\|ready\|posted, post-date, link`; app never posts |
 | Certifications | `07 Career/Certification Roadmap (2026-12-11).md` | table rows `\| [ ] \| When \| Cert \| Cost \| Why \|` (When `Skip` hidden, `Optional` = optional) |
 | DSA tracker | `00-Dashboard/DSA-Tracker.md` | lines `- Pattern: n/total` |
+| Saved finds | `16-Resources/Finds/YYYY-MM-DD HHMM - Title.md` (+ PDFs in `16-Resources/` as library shelf) | front matter `type: find, source, url, area, status: inbox\|this-week\|later\|done\|dropped, created` |
 | Agent queue | `21-Agents/Queue/*.md` | front matter `agent, kind, title, target, created, status: pending\|approved\|rejected` |
 
 ## Pages
 
-`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (gamified level map) · `/skills` (tech-stack wall + skills by area, dock-style magnify) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/practice` (DSA board + cert medals) · `/wins` (tap-to-log) · `/posts` (LinkedIn/X pipeline) · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
+`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (gamified level map) · `/skills` (tech-stack wall + skills by area, dock-style magnify) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/practice` (DSA board + cert medals) · `/wins` (tap-to-log) · `/posts` (LinkedIn/X pipeline) · `/finds` (saved reels/videos/PDFs triage + library shelf) · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
 
 ## Auth and security
 
