@@ -130,7 +130,8 @@ export default async function Progress({ searchParams }: { searchParams: Promise
                     <button title={s.note || s.name} aria-label={`${s.done ? "Unmark" : "Mark"} ${s.name}`}>
                       <span className="skill-check">{s.done ? "✓" : s.star ? "★" : ""}</span>
                       <span className="skill-name">{s.name}</span>
-                      {s.note && <span className="skill-tip">{s.note}</span>}
+                      {s.ex && <span className="skill-ex" aria-hidden>🏋️</span>}
+                      {(s.note || s.ex) && <span className="skill-tip">{s.note}{s.ex && <><br /><b>🏋️ Practice:</b> {s.ex}</>}</span>}
                     </button>
                   </form>
                 ))}

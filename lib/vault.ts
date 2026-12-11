@@ -50,7 +50,7 @@ export function currentWeek(weeks: Week[], iso = todayISO()): Week | undefined {
 /** The objective whose text starts with "**Fri Dec 11" for the given date. */
 export function objectiveFor(weeks: Week[], iso: string): Objective | undefined {
   const key = objectiveKey(iso);
-  for (const w of weeks) for (const o of w.items) if (plain(o.text).startsWith(key)) return o;
+  for (const w of weeks) for (const o of w.items) if (plain(o.text).startsWith(key) && !/\d/.test(plain(o.text).charAt(key.length))) return o;
   return undefined;
 }
 

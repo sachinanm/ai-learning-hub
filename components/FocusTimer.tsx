@@ -46,6 +46,7 @@ export default function FocusTimer({ today, targetHours }: { today: string; targ
     pause();
     const input = document.querySelector<HTMLInputElement>('form input[name="hours"]');
     if (input) {
+      input.closest("details")?.setAttribute("open", "");
       input.value = String(Math.max(0.25, hours));
       input.focus();
       input.scrollIntoView({ behavior: "smooth", block: "center" });

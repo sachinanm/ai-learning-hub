@@ -4,6 +4,8 @@ import FocusTimer from "@/components/FocusTimer";
 import Heatmap from "@/components/Heatmap";
 import MonthCalendar from "@/components/MonthCalendar";
 import Objective from "@/components/Objective";
+import MissionTiles from "@/components/MissionTiles";
+import Ring from "@/components/Ring";
 import { achievements } from "@/lib/achievements";
 import { monthDays } from "@/lib/calendar";
 import { config, paths } from "@/lib/config";
@@ -76,12 +78,9 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         <section className="card span-7">
           <div className="card-head"><h2>Today&apos;s mission</h2><Link href={`/vault?p=${encodeURIComponent(paths.weeklyObjectives)}`} className="small">Plan →</Link></div>
           {todayObj ? (
-            <ul className="list mission"><Objective o={todayObj} back="/" /></ul>
+            <MissionTiles o={todayObj} back="/" />
           ) : nextObj ? (
-            <>
-              <p className="small"><span className="chip accent">🌅 Tomorrow</span> Rest tonight. Here is what Day 1 looks like:</p>
-              <ul className="list mission"><Objective o={nextObj} back="/" /></ul>
-            </>
+            <MissionTiles o={nextObj} back="/" label="🌅 TOMORROW · rest tonight" />
           ) : (
             <p className="muted">No mission set for today in Weekly-Objectives. Add a line like <code>- [ ] **{new Date(today).toUTCString().slice(0, 3)} …**</code> or follow the roadmap: <strong>{roadmap.current?.core ?? "Python revision + DSA"}</strong></p>
           )}
@@ -99,38 +98,47 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
             {topic && <Link href={`/discuss/${topic.date}-daily-topic`} className="small">Open discussion →</Link>}
           </div>
           {topic ? (
-            <div className="grid two">
-              <div>
-                <h3 style={{ fontSize: "1.15rem" }}>{topic.title}{topic.date !== today && <span className="muted small"> · {topic.date > today ? "starts" : "from"} {topic.date}</span>}</h3>
-                <div className="prose small" dangerouslySetInnerHTML={{ __html: renderMarkdown(topic.body) }} />
+            <>
+              <p className="topic-hero">{topic.title}{topic.date !== today && <span className="muted small" style={{ fontWeight: 500 }}> · {topic.date > today ? "starts" : "from"} {topic.date.slice(5)}</span>}</p>
+              <div className="topic-pills">
+                {topic.body.split(/\r?\n/).map((l) => l.match(/^\s*[-*]\s+\*\*([^*]+?):?\*\*:?\s*(.*)$/)).filter(Boolean).map((mm, i) => (
+                  <div key={i} className="topic-pill" style={{ ["--i" as string]: i }}>
+                    <b>{/watch|read/i.test(mm![1]) ? "📺 " : /discuss/i.test(mm![1]) ? "🗣️ " : /log/i.test(mm![1]) ? "📝 " : "✦ "}{mm![1]}</b>
+                    <span dangerouslySetInnerHTML={{ __html: renderMarkdown(mm![2]).replace(/^<p>|<\/p>\s*$/g, "") }} />
+                  </div>
+                ))}
               </div>
-              <form action={dailyTopicAction} className="stack">
-                <input type="hidden" name="date" value={topic.date} />
-                <input type="hidden" name="title" value={topic.title} />
-                <input type="hidden" name="body" value={topic.body} />
-                <label>My take (brainstorm in your own words)<textarea name="take" placeholder="What do you think? Where would you use it? What would you ask in an interview?" /></label>
-                <label>AI news I saw today<input name="news" placeholder="Model launch, paper, tool… one line + link" /></label>
-                <button style={{ alignSelf: "flex-start" }}>Log to discussion</button>
-              </form>
-            </div>
+              <details className="fold" style={{ marginTop: ".9rem" }}>
+                <summary>✍️ Log my take + AI news</summary>
+                <form action={dailyTopicAction} className="stack">
+                  <input type="hidden" name="date" value={topic.date} />
+                  <input type="hidden" name="title" value={topic.title} />
+                  <input type="hidden" name="body" value={topic.body} />
+                  <label>My take (own words)<textarea name="take" placeholder="What do you think? Where would you use it? Interview angle?" /></label>
+                  <label>AI news I saw today<input name="news" placeholder="One line + link" /></label>
+                  <button style={{ alignSelf: "flex-start" }}>Log to discussion</button>
+                </form>
+              </details>
+            </>
           ) : (
             <p className="muted small">No topic yet. Your mentor posts one per day in <code>{paths.dailyTopics}</code> as <code>## YYYY-MM-DD · Title</code>.</p>
           )}
         </section>
 
-        <div className="span-12 grid stats">
-          <div className="card stat"><div className="value">{s.streak}<span style={{ fontSize: "1.1rem" }}> 🔥</span></div><div className="label">day streak</div></div>
-          <div className="card stat">
-            <div className="value">{Math.round(s.week * 10) / 10}<span className="muted" style={{ fontSize: "1rem" }}>/{weekTarget}h</span></div><div className="label">this week</div>
-            <div className="bar" style={{ marginTop: ".5rem" }}><span style={{ width: `${Math.min(100, (s.week / weekTarget) * 100)}%` }} /></div>
+        <section className="card span-12">
+          <div className="ring-stats">
+            <div className="ring-stat"><Ring value={Math.min(1, s.streak / 7)} size={58} label={s.streak} hue={20} /><div><div className="big">🔥 Streak</div><div className="label">days in a row</div></div></div>
+            <div className="ring-stat"><Ring value={Math.min(1, s.week / weekTarget)} size={58} label={Math.round(s.week * 10) / 10} /><div><div className="big">This week</div><div className="label">of {weekTarget}h</div></div></div>
+            <div className="ring-stat"><Ring value={Math.min(1, todayHours / config.dailyTargetHours)} size={58} label={todayHours} hue={160} /><div><div className="big">Today</div><div className="label">of {config.dailyTargetHours}h</div></div></div>
+            <div className="ring-stat"><Ring value={ach.xpInLevel / ach.xpForLevel} size={58} label={`L${ach.level}`} hue={265} /><div><div className="big">{ach.title}</div><div className="label">{Math.round(s.total * 10) / 10}h total</div></div></div>
+            <Link href="/wins" className="ring-stat" style={{ color: "inherit" }}><Ring value={Math.min(1, wins.length / 10)} size={58} label={wins.length} hue={48} /><div><div className="big">Wins</div><div className="label">resume log →</div></div></Link>
           </div>
-          <div className="card stat"><div className="value">{Math.round(s.total * 10) / 10}h</div><div className="label">total · {s.days} study days</div></div>
-          <div className="card stat"><div className="value">{wins.length}</div><div className="label"><Link href="/wins">resume wins →</Link></div></div>
-          <div className="card stat"><div className="value">L{ach.level}</div><div className="label">{ach.title}</div></div>
-        </div>
+        </section>
 
         <section className="card span-7">
           <div className="card-head"><h2>Log today&apos;s session</h2></div>
+          <details className="fold">
+          <summary>➕ Log a session</summary>
           <form action={checkinAction} className="stack">
             <div className="row">
               <label>Date<input type="date" name="date" defaultValue={today} max={addDays(today, 0)} /></label>
@@ -156,6 +164,9 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
               <span className="muted small">Writes to your vault → Obsidian syncs in ≤5 min.</span>
             </div>
           </form>
+          </details>
+          <div className="card-head" style={{ marginTop: "1.5rem" }}><h2>Consistency</h2><span className="muted small">17 weeks</span></div>
+          <Heatmap byDay={s.byDay} today={today} target={config.dailyTargetHours} />
         </section>
 
         <div className="span-5 stack" style={{ gap: "1rem" }}>
@@ -168,10 +179,6 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                 ))}
               </ul>
             ) : <p className="muted small">Nothing scheduled. <Link href="/events">Add an event</Link></p>}
-          </section>
-          <section className="card">
-            <div className="card-head"><h2>Consistency</h2><span className="muted small">17 weeks</span></div>
-            <Heatmap byDay={s.byDay} today={today} target={config.dailyTargetHours} />
           </section>
           <section className="card">
             <div className="level">

@@ -19,7 +19,7 @@ export const AREA_HUE: Record<string, number> = {
 };
 export const hueOf = (area: string) => AREA_HUE[area] ?? 250;
 
-export type Skill = { line: number; raw: string; done: boolean; star: boolean; name: string; area: string; note: string };
+export type Skill = { line: number; raw: string; done: boolean; star: boolean; name: string; area: string; note: string; ex: string };
 export type Level = {
   n: number; name: string; fromWeek: number; toWeek: number; start: string; end: string;
   emoji: string; goal: string; quests: { name: string; done: string }[]; boss: string; bossDone: string; badge: string; skills: Skill[];
@@ -68,8 +68,11 @@ export function parseGameMap(md: string, today = todayISO(), file = GAME_MAP): G
       const am = body.match(/\[([^\]]+)\]/);
       const area = am ? am[1].trim() : "Other";
       if (am) body = body.replace(am[0], "");
+      let ex = "";
+      const exm = body.match(/\s*\|\s*ex(?:ercise)?\s*:\s*(.+)$/i);
+      if (exm) { ex = plain(exm[1]).trim(); body = body.slice(0, exm.index); }
       const [name, ...rest] = plain(body).split(/:\s+/);
-      L.skills.push({ line: i, raw, done: s[1] !== " ", star, name: name.trim(), area, note: rest.join(": ").trim() });
+      L.skills.push({ line: i, raw, done: s[1] !== " ", star, name: name.trim(), area, note: rest.join(": ").trim(), ex });
     }
   });
 
