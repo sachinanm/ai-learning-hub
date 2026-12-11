@@ -20,7 +20,7 @@ export default function MonthCalendar({ month, today, days, target, linkBase }: 
     const h = info.hours ?? 0;
     const lvl = h <= 0 ? 0 : h < target * 0.34 ? 1 : h < target * 0.67 ? 2 : h < target ? 3 : 4;
     cells.push(
-      <div key={d} className={`cal-day ${d.slice(0, 7) !== month ? "out" : ""} ${d === today ? "today" : ""} ${d < today && h === 0 && info.objective ? "missed" : ""}`}>
+      <div key={d} className={`cal-day ${info.events?.length ? "has-event" : ""} ${d.slice(0, 7) !== month ? "out" : ""} ${d === today ? "today" : ""} ${d < today && h === 0 && info.objective ? "missed" : ""}`}>
         <div className="cal-top">
           <span className="cal-num">{Number(d.slice(8))}</span>
           {h > 0 && <span className={`cal-hours h${lvl}`}>{h}h</span>}
@@ -35,7 +35,7 @@ export default function MonthCalendar({ month, today, days, target, linkBase }: 
     <div className="calendar">
       <div className="cal-head">
         <Link href={`${linkBase}${prev}`} className="button small ghost-link">‹</Link>
-        <h2 style={{ margin: 0 }}>{MONTHS[m - 1]} {y}</h2>
+        <h3>{MONTHS[m - 1]} {y}</h3>
         <Link href={`${linkBase}${next}`} className="button small ghost-link">›</Link>
       </div>
       <div className="cal-grid">

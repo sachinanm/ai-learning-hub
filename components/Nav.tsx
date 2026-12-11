@@ -2,33 +2,40 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [
-  ["/", "Today"],
-  ["/capture", "Capture"],
-  ["/progress", "Progress"],
-  ["/events", "Events"],
-  ["/discuss", "Discuss"],
-  ["/wins", "Wins"],
-  ["/jarvis", "Jarvis"],
-  ["/vault", "Vault"],
-] as const;
+type L = readonly [string, string, string];
+const GROUPS: { label: string; links: readonly L[] }[] = [
+  { label: "Daily", links: [["/", "◉", "Today"], ["/capture", "✎", "Capture"], ["/events", "▦", "Calendar"]] },
+  { label: "Grow", links: [["/progress", "↗", "Roadmap"], ["/practice", "⌘", "Practice"], ["/wins", "★", "Wins"]] },
+  { label: "Connect", links: [["/discuss", "◌", "Discuss"], ["/jarvis", "✦", "Jarvis"], ["/vault", "▤", "Vault"]] },
+];
+
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
 export default function Nav() {
   const path = usePathname();
   return (
-    <nav className="nav">
-      <Link href="/" className="brand">AI Learning Hub</Link>
-      <div className="links">
-        {LINKS.map(([href, label]) => (
-          <Link key={href} href={href} className={(href === "/" ? path === "/" : path.startsWith(href)) ? "active" : ""}>
-            {label}
-          </Link>
+    <>
+      <aside className="sidebar">
+        <Link href="/" className="brand"><span className="logo">AI</span>Learning Hub</Link>
+        {GROUPS.map((g) => (
+          <nav key={g.label} className="navgroup">
+            <div className="label">{g.label}</div>
+            {g.links.map(([href, ico, label]) => (
+              <Link key={href} href={href} className={`navlink ${isActive(path, href) ? "active" : ""}`}><span className="ico">{ico}</span>{label}</Link>
+            ))}
+          </nav>
         ))}
-        <Link href="/portfolio" target="_blank">Portfolio ↗</Link>
-      </div>
-      <form action="/api/auth/logout" method="post">
-        <button className="ghost small">Sign out</button>
-      </form>
-    </nav>
+        <div className="spacer" />
+        <nav className="navgroup">
+          <Link href="/portfolio" target="_blank" className="navlink"><span className="ico">↗</span>Public portfolio</Link>
+          <form action="/api/auth/logout" method="post"><button className="ghost small" style={{ width: "100%" }}>Sign out</button></form>
+        </nav>
+      </aside>
+      <nav className="topbar">
+        {GROUPS.flatMap((g) => g.links).map(([href, , label]) => (
+          <Link key={href} href={href} className={isActive(path, href) ? "active" : ""}>{label}</Link>
+        ))}
+      </nav>
+    </>
   );
 }

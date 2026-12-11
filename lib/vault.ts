@@ -234,3 +234,23 @@ export function frontmatter(data: Record<string, unknown>): string {
     .join("\n");
   return `---\n${y}\n---\n`;
 }
+
+// ---------------- Daily discussion topic ----------------
+export type DailyTopic = { date: string; title: string; body: string };
+
+/** Sections "## 2026-12-12 · Title" (or "## 2026-12-12 - Title") in 00-Dashboard/Daily-Topics.md. */
+export async function getDailyTopics(): Promise<DailyTopic[]> {
+  const md = (await readFile(paths.dailyTopics)) ?? "";
+  const out: DailyTopic[] = [];
+  const re = /^##\s+(\d{4}-\d{2}-\d{2})\s*[·:\-–—|]\s*(.+)$/gm;
+  const hits = [...md.matchAll(re)];
+  hits.forEach((h, i) => {
+    const start = (h.index ?? 0) + h[0].length;
+    const end = i + 1 < hits.length ? hits[i + 1].index ?? md.length : md.length;
+    const body = md.slice(start, end).replace(/\n##?\s[\s\S]*$/, "").trim();
+    out.push({ date: h[1], title: h[2].trim(), body });
+  });
+  return out;
+}
+
+export const dailyTopicSlug = (date: string) => `${date}-daily-topic`;

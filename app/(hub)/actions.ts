@@ -137,3 +137,25 @@ export async function agentDecisionAction(form: FormData) {
   }
   redirect("/jarvis");
 }
+
+export async function dailyTopicAction(form: FormData) {
+  await requireAuth();
+  const date = str(form, "date") || todayISO();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) redirect("/");
+  const title = str(form, "title") || "Daily topic";
+  const take = str(form, "take");
+  const news = str(form, "news");
+  const slug = `${date}-daily-topic`;
+  const p = `${paths.discussions}/${slug}.md`;
+  const entry = [
+    `### ${todayISO()} ${nowHM()} · ${config.ownerName}`,
+    "",
+    take && `**My take:** ${take}`,
+    news && `\n**AI news I saw today:** ${news}`,
+  ].filter(Boolean).join("\n");
+  await updateFile(p, (cur) => {
+    const base = cur ?? `${frontmatter({ type: "discussion", title: `Daily topic ${date}: ${title}`, created: date, status: "open", topic: "daily-topic" })}\n# ${title}\n\n${str(form, "body")}\n`;
+    return take || news ? `${base.replace(/\s*$/, "")}\n\n${entry}\n` : base;
+  }, `daily topic ${date}`);
+  redirect(`/discuss/${slug}`);
+}

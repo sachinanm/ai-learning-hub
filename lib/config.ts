@@ -27,6 +27,8 @@ export const paths = {
   skillsMatrix: "00-Dashboard/Skills-Matrix.md",
   interviewReadiness: "00-Dashboard/Interview-Readiness.md",
   ledger: "00-Dashboard/Study-Ledger.md",
+  /** Daily discussion topics: sections "## YYYY-MM-DD · Title" with Markdown body (written by the mentor). */
+  dailyTopics: "00-Dashboard/Daily-Topics.md",
   wins: "07 Career/Wins-Log.md",
   dailyLogs: "13-Daily-Logs",
   inbox: "00 Inbox",
