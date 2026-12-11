@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { config } from "@/lib/config";
 import { renderMarkdown } from "@/lib/markdown";
+import Heatmap from "@/components/Heatmap";
+import ProjectCard from "@/components/ProjectCard";
+import { todayISO } from "@/lib/dates";
 import { getPortfolio } from "@/lib/portfolio";
+import { getRoadmap } from "@/lib/roadmap";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +23,9 @@ export default async function Portfolio() {
     );
   }
   const pubProjects = projects.filter((p) => p.data.public);
+  const today = todayISO();
+  const roadmap = await getRoadmap(today);
+  const journeyPct = roadmap.totalWeeks ? Math.min(1, Math.max(0, (roadmap.day - 1) / (roadmap.totalWeeks * 7))) : 0;
   const pubWins = wins.filter((w) => w.isPublic).slice(0, 25);
   const links = [
     profile.github && ["GitHub", profile.github],
@@ -44,18 +51,33 @@ export default async function Portfolio() {
 
       {about.trim() && <section className="card prose" style={{ marginBottom: "1.5rem" }} dangerouslySetInnerHTML={{ __html: renderMarkdown(about) }} />}
 
+      <section className="card" style={{ marginBottom: "1.5rem" }}>
+        <div className="card-head"><h2>📈 Learning in public</h2><span className="muted small">{roadmap.week > 0 ? `Week ${roadmap.week} of ${roadmap.totalWeeks}` : `Starts ${roadmap.start}`}</span></div>
+        <div className="progress-track">
+          <span style={{ width: `${journeyPct * 100}%` }} />
+          {roadmap.phases.map((ph) => (
+            <div key={ph.name} className="mark" style={{ left: `${((ph.fromWeek - 1) / (roadmap.totalWeeks || 1)) * 100}%` }}><i>{ph.name.replace(/^\d+\.\s*/, "")}</i></div>
+          ))}
+        </div>
+        <div className="roadmap" style={{ marginTop: "1.8rem" }}>
+          {roadmap.phases.map((ph) => (
+            <div key={ph.name} className={`ph ${roadmap.week > ph.toWeek ? "past" : roadmap.current === ph ? "now" : ""}`}>
+              <b>{ph.name}</b>
+              <span className="muted">Weeks {ph.fromWeek}{ph.toWeek !== ph.fromWeek && `–${ph.toWeek}`}</span>
+              <span>{ph.milestone}</span>
+            </div>
+          ))}
+        </div>
+        <h3 style={{ marginTop: "1.2rem" }}>Daily practice</h3>
+        <Heatmap byDay={stats.byDay} today={today} />
+        <p className="muted small" style={{ marginBottom: 0 }}>Each square is a day of logged deliberate practice (goal: 3h/day).</p>
+      </section>
+
       {pubProjects.length > 0 && (
         <section style={{ marginBottom: "1.5rem" }}>
           <h2>Projects</h2>
           <div className="grid two">
-            {pubProjects.map((p) => (
-              <article className="card" key={p.path}>
-                <h3>{p.data.title ?? p.name} <span className="badge">{p.data.status}</span></h3>
-                <p>{p.data.summary}</p>
-                {p.data.stack?.length ? <p className="small muted">{p.data.stack.join(" · ")}</p> : null}
-                <p className="small">{p.data.repo && <a href={p.data.repo} target="_blank" rel="noreferrer">Code</a>}{p.data.repo && p.data.demo && " · "}{p.data.demo && <a href={p.data.demo} target="_blank" rel="noreferrer">Demo</a>}</p>
-              </article>
-            ))}
+            {pubProjects.map((p) => <ProjectCard key={p.path} p={p} />)}
           </div>
         </section>
       )}

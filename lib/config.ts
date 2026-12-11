@@ -17,6 +17,10 @@ export const config = {
   githubClientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
   allowedGithubLogin: (process.env.ALLOWED_GITHUB_LOGIN ?? "").toLowerCase(),
   calendarToken: process.env.CALENDAR_TOKEN ?? "",
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+  googleRefreshToken: process.env.GOOGLE_REFRESH_TOKEN ?? "",
+  googleCalendarId: process.env.GOOGLE_CALENDAR_ID ?? "primary",
   goal: process.env.TARGET_GOAL ?? "AI/ML Engineer · 50–70 LPA",
 };
 

@@ -26,11 +26,13 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const [weeks, ledger, wins, events, inbox, topics] = await Promise.all([
     getWeeks(), getLedger(), getWins(), readDocs<Ev>(paths.events, 60), readDocs<{ kind?: string; created?: string }>(paths.inbox, 5), getDailyTopics(),
   ]);
-  const topic = topics.find((t) => t.date === today) ?? [...topics].filter((t) => t.date <= today).pop();
+  const topic = topics.find((t) => t.date === today) ?? [...topics].filter((t) => t.date <= today).pop() ?? topics.find((t) => t.date > today);
   const s = ledgerStats(ledger, today);
   const todayHours = s.byDay.get(today) ?? 0;
-  const week = currentWeek(weeks, today);
+  const tomorrow = addDays(today, 1);
+  const week = currentWeek(weeks, today) ?? currentWeek(weeks, tomorrow);
   const todayObj = objectiveFor(weeks, today);
+  const nextObj = todayObj ? undefined : objectiveFor(weeks, tomorrow);
   const upcoming = events
     .filter((e) => String(e.data.date ?? "") >= today)
     .sort((a, b) => `${a.data.date}${a.data.time}`.localeCompare(`${b.data.date}${b.data.time}`))
@@ -75,13 +77,18 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           <div className="card-head"><h2>Today&apos;s mission</h2><Link href={`/vault?p=${encodeURIComponent(paths.weeklyObjectives)}`} className="small">Plan →</Link></div>
           {todayObj ? (
             <ul className="list mission"><Objective o={todayObj} back="/" /></ul>
+          ) : nextObj ? (
+            <>
+              <p className="small"><span className="chip accent">🌅 Tomorrow</span> Rest tonight. Here is what Day 1 looks like:</p>
+              <ul className="list mission"><Objective o={nextObj} back="/" /></ul>
+            </>
           ) : (
             <p className="muted">No mission set for today in Weekly-Objectives. Add a line like <code>- [ ] **{new Date(today).toUTCString().slice(0, 3)} …**</code> or follow the roadmap: <strong>{roadmap.current?.core ?? "Python revision + DSA"}</strong></p>
           )}
           {week && (
             <details style={{ marginTop: ".75rem" }}>
               <summary className="small">{week.title} · {week.items.filter((o) => o.done).length}/{week.items.length} done</summary>
-              <ul className="list" style={{ marginTop: ".5rem" }}>{week.items.filter((o) => o !== todayObj).map((o) => <Objective key={o.line} o={o} back="/" />)}</ul>
+              <ul className="list" style={{ marginTop: ".5rem" }}>{week.items.filter((o) => o !== todayObj && o !== nextObj).map((o) => <Objective key={o.line} o={o} back="/" />)}</ul>
             </details>
           )}
         </section>
@@ -94,7 +101,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           {topic ? (
             <div className="grid two">
               <div>
-                <h3 style={{ fontSize: "1.15rem" }}>{topic.title}{topic.date !== today && <span className="muted small"> · from {topic.date}</span>}</h3>
+                <h3 style={{ fontSize: "1.15rem" }}>{topic.title}{topic.date !== today && <span className="muted small"> · {topic.date > today ? "starts" : "from"} {topic.date}</span>}</h3>
                 <div className="prose small" dangerouslySetInnerHTML={{ __html: renderMarkdown(topic.body) }} />
               </div>
               <form action={dailyTopicAction} className="stack">

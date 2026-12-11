@@ -116,14 +116,14 @@ export async function addWinAction(form: FormData) {
 export async function addProjectAction(form: FormData) {
   await requireAuth();
   const title = str(form, "title");
-  if (!title) back("/wins", "Project title is required.");
+  if (!title) back("/projects", "Project title is required.");
   const fm = frontmatter({
     type: "portfolio-project", title, summary: str(form, "summary"), status: str(form, "status") || "in-progress",
     stack: str(form, "stack").split(",").map((s) => s.trim()).filter(Boolean), repo: /^https?:\/\//i.test(str(form, "repo")) ? str(form, "repo") : "", demo: /^https?:\/\//i.test(str(form, "demo")) ? str(form, "demo") : "",
     public: form.get("public") === "on", started: todayISO(),
   });
   await writeFile(`${paths.portfolio}/Projects/${fileTitle(title)}.md`, `${fm}\n# ${title}\n\n${str(form, "details")}\n`, `portfolio project: ${title.slice(0, 40)}`);
-  back("/wins", `Project "${title}" added.`);
+  back("/projects", `Project "${title}" added.`);
 }
 
 export async function agentDecisionAction(form: FormData) {
@@ -158,4 +158,21 @@ export async function dailyTopicAction(form: FormData) {
     return take || news ? `${base.replace(/\s*$/, "")}\n\n${entry}\n` : base;
   }, `daily topic ${date}`);
   redirect(`/discuss/${slug}`);
+}
+
+export async function toggleMilestoneAction(form: FormData) {
+  await requireAuth();
+  const p = str(form, "path");
+  const line = Number(str(form, "line"));
+  const raw = str(form, "raw");
+  if (!p.startsWith(`${paths.portfolio}/Projects/`) || p.includes("..")) redirect("/projects");
+  await updateFile(p, (cur) => {
+    if (!cur) throw new Error("Project not found");
+    const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+    const lines = cur.split(/\r?\n/);
+    if (lines[line] !== raw) throw new Error("Project changed since page load; refresh and retry.");
+    lines[line] = /\[\s\]/.test(raw) ? raw.replace("[ ]", "[x]") : raw.replace(/\[[xX]\]/, "[ ]");
+    return lines.join(eol);
+  }, `milestone in ${p.split("/").pop()}`);
+  redirect("/projects");
 }
