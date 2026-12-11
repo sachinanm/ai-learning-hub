@@ -26,13 +26,18 @@ export async function GET() {
       return `fetch-error: ${(e as Error).message}`;
     }
   };
-  const repo = config.githubToken && config.vaultRepo
-    ? (await fetch(`https://api.github.com/repos/${config.vaultRepo}`, { cache: "no-store", headers: { Authorization: `Bearer ${config.githubToken}` } })).status
-    : "not-configured";
+  let repo: number | string = "not-configured";
+  let canWrite: boolean | string = "unknown";
+  if (config.githubToken && config.vaultRepo) {
+    const r = await fetch(`https://api.github.com/repos/${config.vaultRepo}`, { cache: "no-store", headers: { Authorization: `Bearer ${config.githubToken}` } });
+    repo = r.status;
+    if (r.ok) canWrite = !!(await r.json()).permissions?.push;
+  }
   return Response.json({
     env,
     github: {
       repo,
+      canWrite,
       root: await check(""),
       weeklyObjectives: await check(paths.weeklyObjectives),
       ledger: await check(paths.ledger),
