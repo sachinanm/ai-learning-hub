@@ -216,3 +216,69 @@ th { color: var(--faint); font-weight: 600; font-size: .72rem; text-transform: u
 .prob.done button.box { background: var(--good); border-color: var(--good); }
 .diff-Easy { color: #6ee7b7; } .diff-Medium { color: #fcd34d; } .diff-Hard { color: #fca5a5; }
 .reply { border-left: 3px solid var(--border); padding-left: 1rem; margin: 1rem 0; }
+
+/* ───────── Game map (Roadmap) ───────── */
+.map-hero { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.map-hero h1 { margin: .2rem 0 .5rem; font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.ring-arc { transition: stroke-dashoffset 1s ease; animation: ringIn 1.2s ease both; }
+@keyframes ringIn { from { stroke-dashoffset: var(--C); } }
+.ring-label { fill: var(--text); font: 700 .95rem var(--mono); }
+.map-track { overflow-x: auto; padding: .5rem 0 1.25rem; margin-bottom: 1rem; scrollbar-width: thin; }
+.map-path { display: flex; gap: 0; min-width: max-content; position: relative; padding: 1.5rem .5rem; }
+.map-path::before { content: ""; position: absolute; left: 3rem; right: 3rem; top: calc(1.5rem + 39px); height: 4px; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 10px, transparent 10px 18px); }
+.lv-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; width: 132px; text-decoration: none; color: inherit;
+  animation: popIn .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 60ms); }
+.lv-node:nth-child(even) { transform: translateY(28px); }
+.lv-node:nth-child(even) { animation-name: popInLow; }
+@keyframes popIn { from { opacity: 0; transform: scale(.6); } }
+@keyframes popInLow { from { opacity: 0; transform: translateY(28px) scale(.6); } to { transform: translateY(28px); } }
+.lv-orb { position: relative; width: 78px; height: 78px; border-radius: 50%; background: var(--panel-solid); display: grid; place-items: center; transition: transform .2s; }
+.lv-orb .ring { position: absolute; inset: 0; }
+.lv-emoji { font-size: 1.9rem; z-index: 1; }
+.lv-node:hover .lv-orb { transform: scale(1.08) rotate(-3deg); }
+.lv-node.locked .lv-orb { filter: grayscale(1); opacity: .55; }
+.lv-node.cleared .lv-orb { box-shadow: 0 0 0 3px rgba(52,211,153,.5); }
+.lv-node.current .lv-orb { box-shadow: 0 0 0 3px var(--accent), 0 0 28px rgba(139,124,255,.55); animation: pulse 2.2s ease-in-out infinite; }
+.lv-node.active .lv-orb { outline: 2px solid #22d3ee; outline-offset: 5px; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(139,124,255,.25), 0 0 40px rgba(139,124,255,.7); } }
+.lv-meta { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: .8rem; line-height: 1.25; }
+.lv-meta b { font-size: .88rem; }
+.lv-num { font: 700 .68rem var(--mono); letter-spacing: .08em; color: var(--accent); }
+.lv-node.cleared .lv-num { color: var(--good); }
+
+.level-card { border-top: 3px solid hsl(var(--h) 85% 60%); }
+.level-top { display: flex; gap: 1rem; align-items: center; }
+.level-emoji { font-size: 2.6rem; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 18px; background: hsl(var(--h) 70% 50% / .15); }
+.skill-group { margin-top: 1rem; }
+.skill-area { font: 700 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--h) 85% 70%); margin-bottom: .45rem; }
+.skill-grid { display: flex; flex-wrap: wrap; gap: .45rem; }
+.skill { animation: popIn .35s ease both; animation-delay: calc(var(--i) * 25ms); position: relative; }
+.skill button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .75rem .45rem .45rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .85rem;
+  color: var(--text); background: hsl(var(--h) 60% 50% / .08); border: 1px solid hsl(var(--h) 70% 60% / .25); transition: transform .15s, background .15s; }
+.skill button:hover { transform: translateY(-2px); background: hsl(var(--h) 60% 50% / .18); }
+.skill-check { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; border: 1.5px solid hsl(var(--h) 70% 60% / .6); color: hsl(var(--h) 90% 75%); }
+.skill.star button { border-color: hsl(var(--h) 80% 65% / .6); box-shadow: 0 0 14px hsl(var(--h) 80% 60% / .2); }
+.skill.done button { background: hsl(var(--h) 70% 45% / .3); }
+.skill.done .skill-check { background: hsl(var(--h) 80% 60%); color: #0b0b12; border-color: transparent; }
+.skill.done .skill-name { opacity: .8; }
+.skill-tip { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 5; width: max-content; max-width: 260px; padding: .4rem .6rem; border-radius: 8px; font-size: .75rem;
+  background: #1b1e2b; border: 1px solid var(--border-strong); opacity: 0; pointer-events: none; transform: translateY(4px); transition: .15s; }
+.skill button:hover .skill-tip { opacity: 1; transform: none; }
+.boss { text-align: center; background: radial-gradient(120% 90% at 50% 0%, rgba(248,113,113,.16), transparent 60%), var(--panel); border-color: rgba(248,113,113,.3); }
+.boss.beaten { background: radial-gradient(120% 90% at 50% 0%, rgba(52,211,153,.18), transparent 60%), var(--panel); border-color: rgba(52,211,153,.35); }
+.boss-icon { font-size: 2.8rem; animation: float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px) rotate(3deg); } }
+.boss h3 { margin: .3rem 0 .4rem; }
+.quests { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.quests li { display: flex; flex-direction: column; gap: .15rem; padding: .6rem .75rem; border-radius: 12px; background: var(--panel-hover); border-left: 3px solid #22d3ee; animation: popIn .4s ease both; animation-delay: calc(var(--i) * 70ms); }
+.radar { width: 100%; height: auto; overflow: visible; }
+.radar-ring { fill: none; stroke: rgba(255,255,255,.08); }
+.radar-shape { fill: rgba(139,124,255,.25); stroke: #8b7cff; stroke-width: 2; transform-origin: center; animation: grow 1s ease both; }
+@keyframes grow { from { transform: scale(0); opacity: 0; } }
+.radar-label { font-size: 9.5px; fill: var(--muted); }
+.radar-pct { fill: var(--text); font-weight: 700; }
+.reading-fold summary { cursor: pointer; list-style: none; }
+@media (prefers-reduced-motion: reduce) { .lv-node, .skill, .quests li, .radar-shape, .ring-arc, .boss-icon, .lv-node.current .lv-orb { animation: none !important; } }
+.level-name { font-size: 1.5rem; margin: .1rem 0; text-transform: none; letter-spacing: 0; }
+@media (max-width: 700px) { .map-hero > .ring { display: none; } }

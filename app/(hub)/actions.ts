@@ -176,3 +176,20 @@ export async function toggleMilestoneAction(form: FormData) {
   }, `milestone in ${p.split("/").pop()}`);
   redirect("/projects");
 }
+
+export async function toggleSkillAction(form: FormData) {
+  await requireAuth();
+  const { GAME_MAP } = await import("@/lib/gamemap");
+  const line = Number(str(form, "line"));
+  const raw = String(form.get("raw") ?? "");
+  const level = str(form, "level");
+  await updateFile(GAME_MAP, (cur) => {
+    if (!cur) throw new Error("Game-Map.md not found");
+    const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+    const lines = cur.split(/\r?\n/);
+    if (lines[line] !== raw) throw new Error("Game map changed since page load; refresh and retry.");
+    lines[line] = /\[\s\]/.test(raw) ? raw.replace("[ ]", "[x]") : raw.replace(/\[[xX]\]/, "[ ]");
+    return lines.join(eol);
+  }, "skill toggled on game map");
+  redirect(`/progress${level ? `?level=${encodeURIComponent(level)}` : ""}#level`);
+}
