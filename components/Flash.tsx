@@ -1,3 +1,4 @@
 export default function Flash({ msg }: { msg?: string }) {
-  return msg ? <p className="flash">{msg}</p> : null;
+  if (!msg) return null;
+  return <p className={`flash ${msg.startsWith("⚠️") ? "flash-error" : ""}`}>{msg}</p>;
 }

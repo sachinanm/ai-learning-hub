@@ -9,10 +9,21 @@ import { addCheckin, addWin, appendDailyLog, frontmatter, toggleObjective } from
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (to: string, msg: string) => redirect(`${to}${to.includes("?") ? "&" : "?"}saved=${encodeURIComponent(msg)}`);
 
+/** Run a vault write; on failure, come back with a visible error instead of a crash page. */
+async function attempt(fn: () => Promise<unknown>, to: string) {
+  try { await fn(); return true; } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("[action]", msg);
+    back(to, `⚠️ Could not save: ${msg.slice(0, 180)}`);
+    return false;
+  }
+}
+
 export async function toggleObjectiveAction(form: FormData) {
   await requireAuth();
-  await toggleObjective(Number(str(form, "line")), str(form, "text"));
-  redirect(str(form, "back") || "/");
+  const to = str(form, "back") || "/";
+  await attempt(() => toggleObjective(Number(str(form, "line")), str(form, "text")), to);
+  redirect(to);
 }
 
 export async function checkinAction(form: FormData) {
@@ -183,13 +194,13 @@ export async function toggleSkillAction(form: FormData) {
   const line = Number(str(form, "line"));
   const raw = String(form.get("raw") ?? "");
   const level = str(form, "level");
-  await updateFile(GAME_MAP, (cur) => {
+  await attempt(() => updateFile(GAME_MAP, (cur) => {
     if (!cur) throw new Error("Game-Map.md not found");
     const eol = cur.includes("\r\n") ? "\r\n" : "\n";
     const lines = cur.split(/\r?\n/);
     if (lines[line] !== raw) throw new Error("Game map changed since page load; refresh and retry.");
     lines[line] = /\[\s\]/.test(raw) ? raw.replace("[ ]", "[x]") : raw.replace(/\[[xX]\]/, "[ ]");
     return lines.join(eol);
-  }, "skill toggled on game map");
+  }, "skill toggled on game map"), "/progress");
   redirect(`/progress${level ? `?level=${encodeURIComponent(level)}` : ""}#level`);
 }

@@ -8,6 +8,7 @@ import { getGameMap, hueOf, type Level } from "@/lib/gamemap";
 import { toggleSkillAction } from "@/app/(hub)/actions";
 import Radar from "@/components/Radar";
 import Ring from "@/components/Ring";
+import Flash from "@/components/Flash";
 function status(s: string) {
   const t = plain(s);
   const cls = /✅|done|complete|passed/i.test(t) ? "good" : /🟡|progress|intermediate/i.test(t) ? "warn" : "";
@@ -45,7 +46,7 @@ function LevelNode({ l, active, i }: { l: Level; active: boolean; i: number }) {
   );
 }
 
-export default async function Progress({ searchParams }: { searchParams: Promise<{ level?: string }> }) {
+export default async function Progress({ searchParams }: { searchParams: Promise<{ level?: string; saved?: string }> }) {
   const sp = await searchParams;
   const [game, roadmap] = await Promise.all([getGameMap(), getRoadmap()]);
 
@@ -94,6 +95,7 @@ export default async function Progress({ searchParams }: { searchParams: Promise
         <Ring value={all.length ? doneAll / all.length : 0} size={110} stroke={9} label={`${Math.round((all.length ? doneAll / all.length : 0) * 100)}%`} />
       </header>
 
+      <Flash msg={sp.saved} />
       <section className="map-track" aria-label="Level map">
         <div className="map-path">
           {game.levels.map((l, i) => <LevelNode key={l.n} l={l} i={i} active={l === sel} />)}

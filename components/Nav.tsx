@@ -1,4 +1,5 @@
 "use client";
+import ThemeToggle from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -26,6 +27,7 @@ export default function Nav() {
           </nav>
         ))}
         <div className="spacer" />
+        <ThemeToggle />
         <nav className="navgroup">
           <Link href="/portfolio" target="_blank" className="navlink"><span className="ico">↗</span>Public portfolio</Link>
           <form action="/api/auth/logout" method="post"><button className="ghost small" style={{ width: "100%" }}>Sign out</button></form>

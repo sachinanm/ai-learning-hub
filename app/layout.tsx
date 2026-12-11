@@ -10,11 +10,12 @@ export const metadata: Metadata = {
   description: "Daily tracking, notes, ideas, events and portfolio for an AI engineering journey.",
   appleWebApp: { capable: true, title: "Learning Hub", statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#07080d" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f4f2ed" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} data-theme="calm" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} /></head>
       <body>{children}</body>
     </html>
   );

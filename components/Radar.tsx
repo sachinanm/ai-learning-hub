@@ -21,9 +21,9 @@ export default function Radar({ data }: { data: { area: string; done: number; to
         const pct = d.total ? Math.round((d.done / d.total) * 100) : 0;
         return (
           <g key={d.area}>
-            <circle cx={pt(i, R * Math.max(0.04, d.total ? d.done / d.total : 0))[0]} cy={pt(i, R * Math.max(0.04, d.total ? d.done / d.total : 0))[1]} r="3.5" fill={`hsl(${hueOf(d.area)} 85% 65%)`} />
+            <circle cx={pt(i, R * Math.max(0.04, d.total ? d.done / d.total : 0))[0]} cy={pt(i, R * Math.max(0.04, d.total ? d.done / d.total : 0))[1]} r="3.5" style={{ fill: `hsl(${hueOf(d.area)} 70% var(--tm))` }} />
             <text x={x} y={y} textAnchor={x < c - 5 ? "end" : x > c + 5 ? "start" : "middle"} dominantBaseline="middle" className="radar-label">
-              <tspan fill={`hsl(${hueOf(d.area)} 85% 70%)`}>●</tspan> {d.area.replace("AI System Design", "Sys Design").replace("AI Security", "Security")} <tspan className="radar-pct">{pct}%</tspan>
+              <tspan style={{ fill: `hsl(${hueOf(d.area)} 75% var(--tl))` }}>●</tspan> {d.area.replace("AI System Design", "Sys Design").replace("AI Security", "Security")} <tspan className="radar-pct">{pct}%</tspan>
             </text>
           </g>
         );

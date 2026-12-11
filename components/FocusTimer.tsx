@@ -54,7 +54,7 @@ export default function FocusTimer({ today, targetHours }: { today: string; targ
 
   return (
     <div className={`timer ${st.running ? "running" : ""}`}>
-      <div className="timer-face" style={{ background: `conic-gradient(from 0deg, #8b7cff, #22d3ee ${pct * 360}deg, var(--heat-0) 0)` }}>
+      <div className="timer-face" style={{ background: `conic-gradient(from 0deg, var(--accent), var(--accent-2) ${pct * 360}deg, var(--heat-0) 0)` }}>
         <div className="timer-inner">
           <div className="timer-time">{loaded ? fmt(elapsed) : "00:00:00"}</div>
           <div className="muted small">{st.running ? "focusing…" : elapsed ? "paused" : "ready"}</div>
