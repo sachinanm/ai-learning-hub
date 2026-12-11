@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
  * Desktop: items near the pointer grow. Touch / scroll: items near the screen centre grow.
  * Sets --mag on each direct child; CSS turns it into a scale.
  */
-export default function Magnify({ children, className = "", radius = 170, max = 0.32 }: { children: React.ReactNode; className?: string; radius?: number; max?: number }) {
+export default function Magnify({ children, className = "", radius = 170, max = 0.32, selector }: { children: React.ReactNode; className?: string; radius?: number; max?: number; selector?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -16,7 +16,7 @@ export default function Magnify({ children, className = "", radius = 170, max = 
     const fine = window.matchMedia("(hover: hover)").matches;
     const apply = () => {
       raf = 0;
-      const items = el.children as HTMLCollectionOf<HTMLElement>;
+      const items = (selector ? el.querySelectorAll(selector) : el.children) as unknown as Iterable<HTMLElement>;
       const cx = pointer?.x ?? window.innerWidth / 2;
       const cy = pointer?.y ?? window.innerHeight / 2;
       const r = pointer ? radius : radius * 1.6;
@@ -29,11 +29,11 @@ export default function Magnify({ children, className = "", radius = 170, max = 
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(apply); };
     const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { pointer = { x: e.clientX, y: e.clientY }; queue(); } };
-    const leave = () => { pointer = null; if (fine) for (const it of el.children as HTMLCollectionOf<HTMLElement>) it.style.setProperty("--mag", "0"); };
+    const leave = () => { pointer = null; if (fine) for (const it of (selector ? el.querySelectorAll(selector) : el.children) as unknown as Iterable<HTMLElement>) it.style.setProperty("--mag", "0"); };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
     if (!fine) { window.addEventListener("scroll", queue, { passive: true }); queue(); }
     return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); window.removeEventListener("scroll", queue); cancelAnimationFrame(raf); };
-  }, [radius, max]);
+  }, [radius, max, selector]);
   return <div ref={ref} className={`magnify ${className}`}>{children}</div>;
 }
