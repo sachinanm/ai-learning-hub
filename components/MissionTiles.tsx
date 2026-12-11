@@ -3,7 +3,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import type { Objective } from "@/lib/vault";
 
 const ICONS: [RegExp, string, string][] = [
-  [/^(ay\b|angela|warm)/i, "🔥", "Warm-up · 100 Days"], [/^python/i, "🐍", "Python"], [/^dsa/i, "🧩", "DSA"], [/^(💬|discuss|topic)/i, "💬", "Discuss"],
+  [/^(ay\b|angela|warm)/i, "🔥", "Warm-up · 100 Days"], [/^python/i, "🐍", "Python"], [/^(🤖\s*)?jarvis/i, "🤖", "Jarvis Lab"], [/^dsa/i, "🧩", "DSA"], [/^(💬|discuss|topic)/i, "💬", "Discuss"],
   [/^(quest|project|build)/i, "⚔️", "Build"], [/^(review|retro)/i, "🔁", "Review"], [/^(boss|capstone|demo)/i, "🐉", "Boss"],
   [/^(rest|break)/i, "🌙", "Rest"], [/^(post|share|linkedin)/i, "📣", "Share"], [/^(read|watch)/i, "📺", "Watch"],
 ];

@@ -53,3 +53,46 @@ export async function toggleMilestoneFast(path: string, line: number, raw: strin
     return { ok: true, raw: next };
   } catch (e) { return err(e); }
 }
+
+/** Tick/untick a certification row ("| [ ] | …") in the certification roadmap note. */
+export async function toggleCertFast(line: number, raw: string): Promise<Res> {
+  await requireAuth();
+  const { CERT_FILE } = await import("@/lib/practice");
+  const next = /\[\s\]/.test(raw) ? raw.replace("[ ]", "[x]") : raw.replace(/\[[xX]\]/, "[ ]");
+  try {
+    await updateFile(CERT_FILE, (cur) => {
+      if (!cur) throw new Error("Certification note not found");
+      const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+      const lines = cur.split(/\r?\n/);
+      if (lines[line] !== raw) throw new Error("Note changed since page load; refresh and retry.");
+      lines[line] = next;
+      return lines.join(eol);
+    }, "certification ticked");
+    revalidatePath("/practice");
+    return { ok: true, raw: next };
+  } catch (e) { return err(e); }
+}
+
+/** Change the solved count for one NeetCode pattern by delta (creates the tracker on first use). */
+export async function bumpDsaFast(pattern: string, delta: number): Promise<Res> {
+  await requireAuth();
+  const { DSA_FILE, NEETCODE, dsaTemplate } = await import("@/lib/practice");
+  const p = NEETCODE.find(([n]) => n === pattern);
+  if (!p) return { ok: false, error: "Unknown pattern" };
+  try {
+    await updateFile(DSA_FILE, (cur) => {
+      const text = cur ?? dsaTemplate();
+      const eol = text.includes("\r\n") ? "\r\n" : "\n";
+      const lines = text.split(/\r?\n/);
+      const esc = pattern.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+      const i = lines.findIndex((l) => new RegExp(`^\\s*-\\s+${esc}:\\s*\\d+\\s*/`).test(l));
+      const curN = i >= 0 ? Number(lines[i].match(/:\s*(\d+)/)?.[1] ?? 0) : 0;
+      const n = Math.max(0, Math.min(p[1], curN + delta));
+      const row = `- ${pattern}: ${n}/${p[1]}`;
+      if (i >= 0) lines[i] = row; else lines.push(row);
+      return lines.join(eol);
+    }, `DSA ${pattern} ${delta > 0 ? "+" : ""}${delta}`);
+    revalidatePath("/practice");
+    return { ok: true };
+  } catch (e) { return err(e); }
+}
