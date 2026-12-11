@@ -12,6 +12,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1>AI Learning Hub</h1>
         <p className="muted">Private dashboard. Sign in to continue.</p>
         {error && <p className="error">{error}</p>}
+        {config.sessionSecret.length < 16 && (
+          <p className="error">Setup issue: SESSION_SECRET is missing or shorter than 16 characters. Add it in Vercel → Settings → Environment Variables, then redeploy.</p>
+        )}
         {github && (
           <p>
             <a className="button" href="/api/auth/github">Sign in with GitHub</a>
