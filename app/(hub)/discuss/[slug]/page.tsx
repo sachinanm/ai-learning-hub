@@ -24,7 +24,31 @@ export default async function Thread({ params }: { params: Promise<{ slug: strin
           <button className="ghost small">{status === "open" ? "Mark resolved" : "Reopen"}</button>
         </form>
       </div>
-      <article className="card prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(content.replace(/^#\s.*\n/, "")) }} />
+      {(() => {
+        const body = content.replace(/^#\s.*\n/, "");
+        const [intro, ...rest] = body.split(/^###\s+/m);
+        return (
+          <>
+            {intro.trim() && <article className="card prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(intro) }} />}
+            <div className="chat">
+              {rest.map((chunk, i) => {
+                const [head, ...lines] = chunk.split("\n");
+                const author = head.split("·").pop()?.trim() ?? "";
+                const mentor = /mentor|claude/i.test(author);
+                return (
+                  <div key={i} className={`msg ${mentor ? "them" : "me"}`} style={{ ["--i" as string]: i }}>
+                    <span className="msg-av">{mentor ? "🧑‍🏫" : "🙋"}</span>
+                    <div className="msg-bubble">
+                      <div className="msg-head"><b>{author}</b> <span className="muted small mono">{head.split("·")[0].trim()}</span></div>
+                      <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(lines.join("\n")) }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        );
+      })()}
       <section className="card" style={{ marginTop: "1rem" }}>
         <h2>Reply</h2>
         <form action={replyAction} className="stack">
