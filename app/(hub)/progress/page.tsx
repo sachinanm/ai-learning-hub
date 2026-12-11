@@ -3,7 +3,7 @@ import { paths } from "@/lib/config";
 import { parseTables, plain, type Table } from "@/lib/markdown";
 import { readFile } from "@/lib/store";
 import { getWeeks } from "@/lib/vault";
-import { getRoadmap } from "@/lib/roadmap";
+import { CURRICULUM, getRoadmap } from "@/lib/roadmap";
 
 function status(s: string) {
   const t = plain(s);
@@ -59,11 +59,12 @@ export default async function Progress() {
                 <span className="muted">W{p.fromWeek}{p.toWeek !== p.fromWeek && `–${p.toWeek}`} · {p.start.slice(5)}</span>
                 <div>{p.core}</div>
                 <div className="muted">{p.milestone}</div>
+                {p.jarvis && <div style={{ marginTop: ".3rem" }}>🤖 {p.jarvis}</div>}
               </div>
             );
           })}
         </div>
-        <p className="small"><Link href={`/vault?p=${encodeURIComponent("01-Master-Roadmap/Unified-Curriculum.md")}`}>Open Unified-Curriculum →</Link></p>
+        <p className="small"><Link href={`/vault?p=${encodeURIComponent(CURRICULUM)}`}>Open the plan →</Link></p>
       </section>
       <div className="grid stats" style={{ marginBottom: "1rem" }}>
         <div className="card stat"><div className="value">{conceptsDone}/{conceptsTotal}</div><div className="label">concepts verified</div>

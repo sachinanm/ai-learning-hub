@@ -35,7 +35,7 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 | Weekly plan | `00-Dashboard/Weekly-Objectives.md` | `## Week N (Dec 13 – Dec 19)` headings, `- [ ] **Fri Dec 11 (Day 6):** …` checkboxes |
 | Hours ledger | `00-Dashboard/Study-Ledger.md` | table `Date \| Hours \| Focus \| Built / Learned \| Mood` |
 | Daily log | `13-Daily-Logs/YYYY-MM-DD - *.md` | check-ins appended as `## Dashboard check-in (HH:MM)`; `actual-hours` front matter incremented |
-| Roadmap | `01-Master-Roadmap/Unified-Curriculum.md` | `start-date` front matter + Phase table (`Phase N (Weeks a–b)`) |
+| Roadmap | `01-Master-Roadmap/Deep Analysis & Corrected Path (2026-12-11).md` (24-week plan, starts 2026-12-12; override with `ROADMAP_FILE` / `ROADMAP_START`; falls back to `Unified-Curriculum.md`) | Phase table `Phase \| Weeks \| …` plus optional Jarvis table |
 | Progress | `00-Dashboard/Learning-Progress.md`, `Skills-Matrix.md`, `Interview-Readiness.md` | GFM tables, parsed read-only |
 | Inbox | `00 Inbox/YYYY-MM-DD HHMM - Title.md` | front matter `type: inbox`, `kind: note\|idea\|question\|resource\|post` |
 | Events | `18-Events/YYYY-MM-DD - Title.md` | front matter `title, date, time, duration, kind, link` |
