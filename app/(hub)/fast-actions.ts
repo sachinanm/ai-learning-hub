@@ -96,3 +96,29 @@ export async function bumpDsaFast(pattern: string, delta: number): Promise<Res> 
     return { ok: true };
   } catch (e) { return err(e); }
 }
+
+/** One-tap win logging. If it came from the mentor's candidates file, tick that line too. */
+export async function logWinFast(win: string, category: string, evidence: string, isPublic: boolean, candLine?: number, candRaw?: string): Promise<Res> {
+  await requireAuth();
+  const { addWin } = await import("@/lib/vault");
+  const { todayISO } = await import("@/lib/dates");
+  const w = win.trim().slice(0, 300);
+  if (!w) return { ok: false, error: "Write the win first." };
+  const cat = ["Learning", "Project", "Certification", "Content", "Interview", "Career"].includes(category) ? category : "Learning";
+  const ev = /^https?:\/\//i.test(evidence.trim()) ? evidence.trim() : evidence.trim().slice(0, 200);
+  try {
+    await addWin({ date: todayISO(), win: w, category: cat, evidence: ev, isPublic });
+    if (typeof candLine === "number" && candRaw) {
+      const { CANDIDATES_FILE } = await import("@/lib/wincandidates");
+      await updateFile(CANDIDATES_FILE, (cur) => {
+        if (!cur) return cur ?? "";
+        const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+        const lines = cur.split(/\r?\n/);
+        if (lines[candLine] === candRaw) lines[candLine] = candRaw.replace("[ ]", "[x]");
+        return lines.join(eol);
+      }, "win candidate logged");
+    }
+    revalidatePath("/wins");
+    return { ok: true };
+  } catch (e) { return err(e); }
+}

@@ -4,10 +4,12 @@ import { paths } from "@/lib/config";
 import { todayISO } from "@/lib/dates";
 import { getPortfolio } from "@/lib/portfolio";
 import { addProjectAction, addWinAction } from "../actions";
+import WinBoard from "@/components/WinBoard";
+import { getCandidates } from "@/lib/wincandidates";
 
 export default async function Wins({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
-  const { wins, projects, profile } = await getPortfolio();
+  const [{ wins, projects, profile }, candidates] = await Promise.all([getPortfolio(), getCandidates()]);
   const byCat = wins.reduce<Record<string, number>>((a, w) => ((a[w.category] = (a[w.category] ?? 0) + 1), a), {});
   return (
     <>
@@ -19,9 +21,13 @@ export default async function Wins({ searchParams }: { searchParams: Promise<{ s
       {!profile.published && (
         <p className="card small">Your public portfolio is hidden. Fill in <Link href={`/vault?p=${encodeURIComponent(`${paths.portfolio}/Profile.md`)}`}>{paths.portfolio}/Profile.md</Link> in Obsidian and set <code>published: true</code> when ready.</p>
       )}
+      <section className="card glow" style={{ marginTop: "1rem" }}>
+        <div className="card-head"><h2>Tap to log a win</h2><span className="muted small mono">{wins.length} logged</span></div>
+        <WinBoard candidates={candidates} />
+      </section>
       <div className="grid two" style={{ marginTop: "1rem" }}>
         <section className="card">
-          <h2>Log a win</h2>
+          <details className="fold"><summary>Detailed win form (date, evidence link)</summary>
           <form action={addWinAction} className="stack">
             <label>Win (write it as resume impact)<textarea name="win" required placeholder="Shipped async LLM client with retries + jittered backoff; 95% test coverage" style={{ minHeight: 70 }} /></label>
             <div className="row">
@@ -32,6 +38,7 @@ export default async function Wins({ searchParams }: { searchParams: Promise<{ s
             <label className="check"><input type="checkbox" name="isPublic" /> Show on public portfolio</label>
             <button>Save win</button>
           </form>
+          </details>
         </section>
         <section className="card">
           <h2>Add a portfolio project</h2>

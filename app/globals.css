@@ -828,3 +828,23 @@ body { background: transparent !important; }
 .mg-step.ticked .mg-num { background: linear-gradient(135deg, #7ee04e, #1fd1a5); color: #fff; border-color: transparent; animation: popIn .35s cubic-bezier(.2,1.6,.4,1); }
 .mg-step.ticked .mt-tile { opacity: .55; }
 .mg-step.ticked .mt-text { text-decoration: line-through; text-decoration-color: rgba(var(--good-rgb), .7); }
+
+/* Wins: tap-to-log */
+.win-h { font-size: .85rem; margin: 1rem 0 .5rem; }
+.win-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
+.win-card { position: relative; display: grid; gap: .25rem; justify-items: start; text-align: left; padding: .8rem .9rem; border-radius: 16px; cursor: pointer; color: var(--text);
+  background: linear-gradient(150deg, rgba(var(--warn-rgb), .12), rgba(var(--accent-rgb), .05)); border: 1px solid rgba(var(--warn-rgb), .25); transition: transform .2s cubic-bezier(.2,1.4,.4,1), box-shadow .2s; overflow: visible; }
+.win-card:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 14px 28px -14px rgba(var(--warn-rgb), .7); }
+.win-card .win-emoji { font-size: 1.6rem; transition: transform .3s cubic-bezier(.2,1.6,.4,1); }
+.win-card:hover .win-emoji { transform: scale(1.2) rotate(-10deg); }
+.win-text { font-size: .84rem; font-weight: 600; line-height: 1.35; }
+.win-meta { font: 600 .66rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.win-flag { position: absolute; top: -8px; right: 10px; font: 800 .58rem var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--grad); color: var(--on-accent); }
+.win-card.logged { background: linear-gradient(150deg, rgba(var(--good-rgb), .18), rgba(var(--good-rgb), .05)); border-color: rgba(var(--good-rgb), .45); cursor: default; }
+.win-card.burst .win-emoji { animation: popIn .5s cubic-bezier(.2,1.8,.4,1); }
+.win-grid.quick .win-card { background: rgba(var(--ov), .03); border-color: var(--border); }
+.win-custom { display: grid; gap: .5rem; }
+.confetti { position: absolute; left: 50%; top: 40%; pointer-events: none; }
+.confetti i { position: absolute; width: 7px; height: 11px; border-radius: 2px; background: hsl(calc(var(--i) * 26) 85% 60%);
+  animation: confetti 1s cubic-bezier(.2,.8,.3,1) forwards; --a: calc(var(--i) * 25.7deg); }
+@keyframes confetti { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-70px) rotate(220deg) scale(.6); opacity: 0; } }

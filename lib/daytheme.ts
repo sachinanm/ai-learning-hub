@@ -7,7 +7,7 @@ const PART_ICONS: [RegExp, string][] = [
   [/(rest|break)/i, "🌙"], [/(post|linkedin|share)/i, "📣"], [/(pytest|test)/i, "🧪"], [/(read|watch)/i, "📺"], [/(cert|exam)/i, "🎓"], [/(interview|mock)/i, "🎤"],
 ];
 
-const clean = (s: string) => s.replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1").replace(/[*`_]/g, "").replace(/\s+/g, " ").trim();
+const clean = (s: string) => s.replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1").replace(/[*`]/g, "").replace(/(^|\s)_|_(\s|$)/g, "$1$2").replace(/\s+/g, " ").trim();
 
 export function dayTheme(raw: string): DayTheme {
   const m = raw.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
