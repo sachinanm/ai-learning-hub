@@ -34,3 +34,22 @@ export async function toggleObjectiveFast(line: number, text: string): Promise<R
     return { ok: true };
   } catch (e) { return err(e); }
 }
+
+export async function toggleMilestoneFast(path: string, line: number, raw: string): Promise<Res> {
+  await requireAuth();
+  const { paths } = await import("@/lib/config");
+  if (!path.startsWith(`${paths.portfolio}/Projects/`) || path.includes("..")) return { ok: false, error: "Not a project file" };
+  const next = /\[\s\]/.test(raw) ? raw.replace("[ ]", "[x]") : raw.replace(/\[[xX]\]/, "[ ]");
+  try {
+    await updateFile(path, (cur) => {
+      if (!cur) throw new Error("Project not found");
+      const eol = cur.includes("\r\n") ? "\r\n" : "\n";
+      const lines = cur.split(/\r?\n/);
+      if (lines[line] !== raw) throw new Error("Project changed since page load; refresh and retry.");
+      lines[line] = next;
+      return lines.join(eol);
+    }, `milestone in ${path.split("/").pop()}`);
+    revalidatePath("/projects");
+    return { ok: true, raw: next };
+  } catch (e) { return err(e); }
+}

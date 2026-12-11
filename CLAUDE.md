@@ -47,7 +47,7 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 
 ## Pages
 
-`/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (roadmap, areas, skills, interview readiness) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/wins` (wins + projects) · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
+`/welcome` public landing page (signed-out visitors to `/` are sent here) · `/` Today (hero with week/phase, today's mission, check-in, level + badges, heatmap, month calendar) · `/capture` · `/progress` (roadmap, areas, skills, interview readiness) · `/events` (+ `/api/calendar?token=` .ics feed) · `/discuss` · `/projects` (flagship mission cards with instant milestone tracks + quest board from Game-Map) · `/wins` · `/jarvis` (agent approval queue) · `/vault` (note reader, resolves `[[wikilinks]]`) · `/portfolio` (public).
 
 ## Auth and security
 
@@ -57,6 +57,10 @@ Decided 2026-12-11 (Sachin chose "Markdown in GitHub, synced to Obsidian" over S
 - `GITHUB_TOKEN` is a fine-grained PAT scoped to the vault repo only, server-side only.
 - User-supplied URLs are stored only if `http(s)://`.
 - The public portfolio must only show items explicitly marked public.
+
+## Future: multi-user
+
+Sachin may later offer this dashboard to other learners. Keep copy on `/welcome` generic (no personal data), keep per-user data in the vault, and avoid hard-coding Sachin-specific values outside `config`/env.
 
 ## Jarvis: the future multi-agent system (planned, not built)
 
