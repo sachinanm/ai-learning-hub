@@ -83,6 +83,12 @@ schtasks /create /sc minute /mo 5 /tn "VaultSync" /tr "powershell -NoProfile -Wi
 - Check it: `schtasks /query /tn VaultSync`; log in `sync.log` in the vault folder.
 - Remove it: `schtasks /delete /tn VaultSync /f`.
 
+### 8b. First sync result (2026-12-11 22:40 IST)
+- `git reset origin/main` showed one locally modified note (expected: the PC had newer edits than the snapshot).
+- `.\sync.ps1` committed and pushed the PC's new notes as `vault: sync from PC 2026-12-11 22:40`. Two-way sync confirmed.
+- Red "NativeCommandError" lines in PowerShell 5.1 were git progress on stderr, not failures. `sync.ps1` was updated to run git through `cmd /c` and log as UTF-8.
+- `SESSION_SECRET` fixed by adding it with **Production** selected and redeploying; `/api/health` then showed all settings true.
+
 ### 9. Optional extras
 - **Calendar:** Google Calendar → Other calendars → + → From URL → `https://<site>/api/calendar?token=<CALENDAR_TOKEN>`.
 - **Portfolio:** create `AI Engineering Journey/20-Portfolio/Profile.md` with front matter (`name`, `headline`, `github`, `linkedin`, `published`). Set `published: true` to show `/portfolio`.
