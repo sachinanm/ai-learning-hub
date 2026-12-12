@@ -254,3 +254,48 @@ export async function getDailyTopics(): Promise<DailyTopic[]> {
 }
 
 export const dailyTopicSlug = (date: string) => `${date}-daily-topic`;
+
+// ---------------- Focus timer auto-log: one ledger row + one daily-log section per day ----------------
+const FOCUS_LABEL = "Focus sessions (auto)";
+
+/** Adds hours to today's single auto-logged ledger row (creates it on first break). Manual check-in rows are untouched. */
+export async function mergeFocusLog(date: string, hours: number, hm: string) {
+  await updateFile(paths.ledger, (cur) => {
+    const base = cur ?? LEDGER_HEADER;
+    const eol = base.includes("\r\n") ? "\r\n" : "\n";
+    const lines = base.replace(/\s*$/, "").split(/\r?\n/);
+    const i = lines.findIndex((l) => l.startsWith(`| ${date} |`) && l.includes(FOCUS_LABEL));
+    if (i >= 0) {
+      const c = lines[i].split("|").map((x) => x.trim());
+      const total = Math.round((Number(c[2]) + hours) * 100) / 100;
+      const n = Number(c[4]?.match(/(\d+) session/)?.[1] ?? 1) + 1;
+      lines[i] = `| ${date} | ${total} | ${FOCUS_LABEL} | ${n} sessions, last at ${hm} | ${c[5] ?? ""} |`;
+    } else {
+      const row = `| ${date} | ${hours} | ${FOCUS_LABEL} | 1 session, at ${hm} |  |`;
+      let last = -1;
+      lines.forEach((l, k) => l.trim().startsWith("|") && (last = k));
+      if (last === -1) return `${base.replace(/\s*$/, "")}${eol}${eol}${LEDGER_HEADER.split("\n").slice(-2).join(eol)}${eol}${row}${eol}`;
+      lines.splice(last + 1, 0, row);
+    }
+    return lines.join(eol) + eol;
+  }, `focus ${date} +${hours}h`);
+
+  const existing = await findDailyLog(date);
+  const p = existing ?? `${paths.dailyLogs}/${date} - Daily Session.md`;
+  await updateFile(p, (cur) => {
+    let base = cur ?? `---\ntype: daily-session\ndate: ${date}\ntarget-hours: ${config.dailyTargetHours}\nactual-hours: 0\n---\n\n# ${date} — Daily Engineering Session\n`;
+    base = base.replace(/^(actual-hours:\s*)([\d.]+)\s*$/m, (_m, k, v) => `${k}${Math.round((Number(v) + hours) * 100) / 100}`);
+    const eol = base.includes("\r\n") ? "\r\n" : "\n";
+    const head = `## ${FOCUS_LABEL}`;
+    if (!base.includes(head)) return `${base.replace(/\s*$/, "")}${eol}${eol}${head}${eol}- **Total:** ${hours}h${eol}- ${hm} · +${hours}h${eol}`;
+    const lines = base.split(/\r?\n/);
+    const h = lines.indexOf(head);
+    let end = h + 1;
+    while (end < lines.length && !/^#{1,2}\s/.test(lines[end])) end++;
+    while (end > h + 1 && !lines[end - 1].trim()) end--;
+    const t = lines.findIndex((l, k) => k > h && k < end && l.startsWith("- **Total:**"));
+    if (t >= 0) { const prev = Number(lines[t].match(/([\d.]+)h/)?.[1] ?? 0); lines[t] = `- **Total:** ${Math.round((prev + hours) * 100) / 100}h`; }
+    lines.splice(end, 0, `- ${hm} · +${hours}h`);
+    return lines.join(eol);
+  }, `daily log ${date} focus`);
+}

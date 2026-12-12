@@ -212,14 +212,46 @@ export async function logFocusFast(hours: number): Promise<Res> {
   await requireAuth();
   const h = Math.round(Math.max(0, Math.min(12, Number(hours) || 0)) * 100) / 100;
   if (h < 0.05) return { ok: true };
-  const { addCheckin, appendDailyLog } = await import("@/lib/vault");
+  const { mergeFocusLog } = await import("@/lib/vault");
   const { todayISO } = await import("@/lib/dates");
   const date = todayISO();
   const hm = new Intl.DateTimeFormat("en-GB", { timeZone: process.env.APP_TZ ?? "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   try {
-    await addCheckin({ date, hours: h, focus: "Focus session (auto-logged at break)", built: "", mood: "" });
-    await appendDailyLog(date, `## Focus session (${hm})\n- **Hours:** ${h} (auto-logged when the break started)`, h);
+    await mergeFocusLog(date, h, hm);
     revalidatePath("/");
     return { ok: true };
   } catch (e) { return err(e); }
+}
+
+/** Shared focus-timer state (so phone and laptop see one timer). Stored as JSON in the vault; only state changes are written. */
+const FOCUS_FILE = "00-Dashboard/Focus-Timer.json";
+export async function getFocusStateFast(): Promise<{ ok: true; state: Record<string, unknown> | null } | { ok: false; error: string }> {
+  await requireAuth();
+  try {
+    const { readFile } = await import("@/lib/store");
+    const raw = await readFile(FOCUS_FILE);
+    return { ok: true, state: raw ? JSON.parse(raw) : null };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
+}
+export async function saveFocusStateFast(state: Record<string, unknown>): Promise<{ ok: true; state: Record<string, unknown> } | { ok: false; error: string }> {
+  await requireAuth();
+  const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : null);
+  const clean = {
+    date: String(state.date ?? "").slice(0, 10), running: !!state.running, startedAt: num(state.startedAt), accumulated: num(state.accumulated) ?? 0,
+    logged: num(state.logged) ?? 0, onBreak: !!state.onBreak, breakStartedAt: num(state.breakStartedAt), breakMs: num(state.breakMs) ?? 0,
+    breaks: num(state.breaks) ?? 0, nudgeMin: num(state.nudgeMin) ?? 50, updatedAt: num(state.updatedAt) ?? Date.now(),
+  };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean.date)) return { ok: false, error: "Bad date" };
+  let winner: Record<string, unknown> = clean;
+  try {
+    await updateFile(FOCUS_FILE, (cur) => {
+      try {
+        const prev = cur ? JSON.parse(cur) : null;
+        // Last change wins; never overwrite a newer state from another device.
+        if (prev && prev.date === clean.date && Number(prev.updatedAt) > clean.updatedAt) { winner = prev; return cur!; }
+      } catch {}
+      return JSON.stringify(clean, null, 2) + "\n";
+    }, `focus timer ${clean.running ? "running" : clean.onBreak ? "break" : "paused"}`);
+    return { ok: true, state: winner };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
 }

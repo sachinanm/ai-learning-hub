@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { logFocusFast } from "@/app/(hub)/fast-actions";
+import { getFocusStateFast, logFocusFast, saveFocusStateFast } from "@/app/(hub)/fast-actions";
 import { celebrate } from "@/lib/celebrate";
 
 const KEY = "hub.focusTimer.v2";
 type State = {
   date: string; running: boolean; startedAt: number | null; accumulated: number; logged: number;
-  onBreak: boolean; breakStartedAt: number | null; breakMs: number; breaks: number; nudgeMin: number;
+  onBreak: boolean; breakStartedAt: number | null; breakMs: number; breaks: number; nudgeMin: number; updatedAt?: number;
 };
 const fresh = (date: string, nudgeMin = 50): State => ({ date, running: false, startedAt: null, accumulated: 0, logged: 0, onBreak: false, breakStartedAt: null, breakMs: 0, breaks: 0, nudgeMin });
 const hms = (ms: number) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
@@ -41,6 +41,41 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
     setLoaded(true);
   }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loaded) localStorage.setItem(KEY, JSON.stringify(st)); }, [st, loaded]);
+
+  // Shared state across devices: push local changes, adopt newer state from the vault.
+  const synced = useRef(0);
+  const [syncNote, setSyncNote] = useState("");
+  useEffect(() => {
+    if (!loaded || !st.updatedAt || st.updatedAt <= synced.current) return;
+    synced.current = st.updatedAt;
+    saveFocusStateFast(st as unknown as Record<string, unknown>).then((r) => {
+      if (!r.ok) return setSyncNote("⚠️ sync failed, kept on this device");
+      setSyncNote("");
+      const w = r.state as unknown as State;
+      if (w.updatedAt && w.updatedAt > (st.updatedAt ?? 0)) { synced.current = w.updatedAt; setSt(w); }
+    });
+  }, [st, loaded]);
+  useEffect(() => {
+    if (!loaded) return;
+    const pull = async () => {
+      if (document.visibilityState !== "visible") return;
+      const r = await getFocusStateFast();
+      if (!r.ok || !r.state) return;
+      const remote = r.state as unknown as State;
+      if (remote.date !== today) return;
+      setSt((cur) => {
+        if ((remote.updatedAt ?? 0) > (cur.updatedAt ?? 0)) { synced.current = remote.updatedAt ?? 0; return { ...fresh(today), ...remote }; }
+        if (!cur.updatedAt && (cur.accumulated > 0 || cur.running)) return { ...cur, updatedAt: Date.now() }; // first device to sync pushes its state
+        return cur;
+      });
+    };
+    pull();
+    const t = setInterval(pull, 20_000);
+    const vis = () => pull();
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("focus", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", vis); };
+  }, [loaded, today]);
   useEffect(() => {
     if (!st.running && !st.onBreak) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -61,10 +96,10 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
 
   const banked = (s: State) => s.accumulated + (s.running && s.startedAt ? Date.now() - s.startedAt : 0);
   const start = () => setSt((s) => ({
-    ...s, running: true, startedAt: Date.now(), onBreak: false, breakStartedAt: null,
+    ...s, updatedAt: Date.now(), running: true, startedAt: Date.now(), onBreak: false, breakStartedAt: null,
     breakMs: s.breakMs + (s.onBreak && s.breakStartedAt ? Date.now() - s.breakStartedAt : 0),
   }));
-  const pause = () => setSt((s) => ({ ...s, running: false, startedAt: null, accumulated: banked(s) }));
+  const pause = () => setSt((s) => ({ ...s, updatedAt: Date.now(), running: false, startedAt: null, accumulated: banked(s) }));
   const log = async (amountMs: number) => {
     const hours = Math.round((amountMs / 3_600_000) * 100) / 100;
     if (hours < 0.05) return true;
@@ -75,13 +110,13 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
   const takeBreak = async () => {
     const total = banked(st);
     const unlogged = total - st.logged;
-    setSt((s) => ({ ...s, running: false, startedAt: null, accumulated: total, onBreak: true, breakStartedAt: Date.now(), breaks: s.breaks + 1 }));
-    if (await log(unlogged)) setSt((s) => ({ ...s, logged: total }));
+    setSt((s) => ({ ...s, updatedAt: Date.now(), running: false, startedAt: null, accumulated: total, onBreak: true, breakStartedAt: Date.now(), breaks: s.breaks + 1 }));
+    if (await log(unlogged)) setSt((s) => ({ ...s, logged: total, updatedAt: Date.now() }));
   };
   const finish = async () => {
     const total = banked(st);
-    setSt((s) => ({ ...s, running: false, startedAt: null, accumulated: total, onBreak: false, breakStartedAt: null }));
-    if (await log(total - st.logged)) { setSt((s) => ({ ...s, logged: total })); celebrate(orbRef.current, pct >= 1 ? "Goal reached! 🍎" : "Session logged ✓", pct >= 1); }
+    setSt((s) => ({ ...s, updatedAt: Date.now(), running: false, startedAt: null, accumulated: total, onBreak: false, breakStartedAt: null }));
+    if (await log(total - st.logged)) { setSt((s) => ({ ...s, logged: total, updatedAt: Date.now() })); celebrate(orbRef.current, pct >= 1 ? "Goal reached! 🍎" : "Session logged ✓", pct >= 1); }
   };
 
   const state = st.onBreak ? "break" : st.running ? "running" : focus ? "paused" : "idle";
@@ -127,9 +162,9 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
         {(focus > 0) && !st.running && <button type="button" className="ghost" onClick={finish} disabled={sinceLog < 180_000}>✅ Log {Math.round((Math.max(0, sinceLog) / 3_600_000) * 100) / 100}h and finish</button>}
         <div className="seg small" role="group" aria-label="Break reminder">
           <span className="muted small" style={{ padding: "0 .4rem" }}>Remind me after</span>
-          {[25, 50, 90].map((m) => <button key={m} type="button" className={st.nudgeMin === m ? "on" : ""} onClick={() => setSt((s) => ({ ...s, nudgeMin: m }))}>{m}m</button>)}
+          {[25, 50, 90].map((m) => <button key={m} type="button" className={st.nudgeMin === m ? "on" : ""} onClick={() => setSt((s) => ({ ...s, nudgeMin: m, updatedAt: Date.now() }))}>{m}m</button>)}
         </div>
-        <div className="small muted">{msg || "A break logs your focus time automatically. The tree keeps growing all day."}</div>
+        <div className="small muted">{syncNote || msg || "Synced across your devices. A break logs your focus time automatically."}</div>
       </div>
     </div>
   );
