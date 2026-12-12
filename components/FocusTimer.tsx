@@ -18,7 +18,7 @@ const STAGES = ["🌰", "🌱", "🌿", "🪴", "🌳"];
  * (a new day starts fresh). Pause, or take a Break: a break auto-logs the focus since the last log, and
  * "Back to focus" resumes the same day. State lives in localStorage so it survives reloads.
  */
-export default function FocusTimer({ today, targetHours }: { today: string; targetHours: number }) {
+export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { today: string; targetHours: number; loggedHours?: number }) {
   const [st, setSt] = useState<State>(fresh(today));
   const [now, setNow] = useState(() => Date.now());
   const [loaded, setLoaded] = useState(false);
@@ -28,11 +28,18 @@ export default function FocusTimer({ today, targetHours }: { today: string; targ
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as State | null;
+      const v1 = JSON.parse(localStorage.getItem("hub.focusTimer.v1") ?? "null") as { running: boolean; startedAt: number | null; accumulated: number } | null;
       if (saved && saved.date === today) setSt({ ...fresh(today), ...saved });
-      else setSt(fresh(today, saved?.nudgeMin ?? 50));
+      else if (!saved && v1 && (v1.accumulated > 0 || v1.running)) {
+        // Carry over a session from the old timer. If the ledger already holds at least that much today, treat it as logged.
+        const total = v1.accumulated + (v1.running && v1.startedAt ? Date.now() - v1.startedAt : 0);
+        const logged = loggedHours * 3_600_000 >= total - 360_000 ? total : 0;
+        setSt({ ...fresh(today), running: v1.running, startedAt: v1.running ? Date.now() : null, accumulated: total, logged });
+        localStorage.removeItem("hub.focusTimer.v1");
+      } else setSt(fresh(today, saved?.nudgeMin ?? 50));
     } catch {}
     setLoaded(true);
-  }, [today]);
+  }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loaded) localStorage.setItem(KEY, JSON.stringify(st)); }, [st, loaded]);
   useEffect(() => {
     if (!st.running && !st.onBreak) return;
@@ -43,7 +50,9 @@ export default function FocusTimer({ today, targetHours }: { today: string; targ
   const focus = st.accumulated + (st.running && st.startedAt ? now - st.startedAt : 0);
   const breakNow = st.onBreak && st.breakStartedAt ? now - st.breakStartedAt : 0;
   const target = targetHours * 3_600_000;
-  const pct = focus / target;
+  // Today's total = hours already in the ledger (manual check-ins + earlier auto-logs) + timer time not logged yet.
+  const dayMs = loggedHours * 3_600_000 + Math.max(0, focus - st.logged);
+  const pct = dayMs / target;
   const stage = pct >= 1 ? "🍎" : STAGES[Math.min(STAGES.length - 1, Math.floor(pct * STAGES.length))];
   const level = 196 - Math.min(1, pct) * 172;
   const sinceLog = focus - st.logged;
@@ -101,7 +110,7 @@ export default function FocusTimer({ today, targetHours }: { today: string; targ
             <span className="orb-sub">{state === "break" ? `break ${ms2(breakNow)}` : state === "running" ? `focus ${ms2(stretch)}` : state === "paused" ? "paused" : "of today"}</span>
           </div>
         </div>
-        <div className="orb-day">{loaded ? hms(focus) : "00:00:00"} <span>/ {targetHours}h today</span></div>
+        <div className="orb-day">{loaded ? hms(dayMs) : "00:00:00"} <span>/ {targetHours}h today</span></div>
       </div>
       <div className="orb-side">
         {nudge && <div className="orb-nudge">⏰ {st.nudgeMin} min straight. Time for a break?</div>}

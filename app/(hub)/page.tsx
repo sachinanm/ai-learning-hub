@@ -69,7 +69,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
       <div className="bento">
         <section className="card glow span-5">
           <div className="card-head"><h2>Focus session</h2><span className="muted small mono">{todayHours}h / {config.dailyTargetHours}h today</span></div>
-          <FocusTimer today={today} targetHours={config.dailyTargetHours} />
+          <FocusTimer today={today} targetHours={config.dailyTargetHours} loggedHours={todayHours} />
         </section>
 
         <section className="card span-7">
