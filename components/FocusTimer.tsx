@@ -70,7 +70,7 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
       });
     };
     pull();
-    const t = setInterval(pull, 20_000);
+    const t = setInterval(pull, 8_000);
     const vis = () => pull();
     document.addEventListener("visibilitychange", vis);
     window.addEventListener("focus", vis);
