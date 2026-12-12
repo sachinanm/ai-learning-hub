@@ -998,3 +998,11 @@ body { background: transparent !important; }
 [data-theme="dusk"] .orb-goal-hit { color: #86efac; }
 @keyframes goalPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 @media (prefers-reduced-motion: reduce) { .orb-timer .finish-goal { animation: none; } }
+
+/* Milestone tracks with many stones: rail spans the whole scroll width, fade + hint at the edge */
+.ms-inner { position: relative; min-width: 100%; width: max-content; }
+.ms-track:not(.many) .ms-inner { width: 100%; }
+.ms-track.many .ms-stones { grid-auto-columns: 130px; }
+.ms-track.many { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); scroll-snap-type: x proximity; }
+.ms-track.many li { scroll-snap-align: start; }
+.ms-hint { margin-top: .3rem; font-size: .72rem; position: sticky; left: 0; width: max-content; }

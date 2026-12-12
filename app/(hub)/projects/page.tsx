@@ -5,11 +5,13 @@ import Ring from "@/components/Ring";
 import { paths } from "@/lib/config";
 import { getGameMap } from "@/lib/gamemap";
 import { getProjects } from "@/lib/portfolio";
+import { listDir } from "@/lib/store";
 import { addProjectAction } from "../actions";
 
 export default async function Projects({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const { saved } = await searchParams;
-  const [projects, game] = await Promise.all([getProjects(), getGameMap()]);
+  const [projects, game, projDir] = await Promise.all([getProjects(), getGameMap(), listDir("02 Projects").catch(() => [])]);
+  const coverage = [...projDir].map((e) => (typeof e === "string" ? e : (e as { name: string }).name)).filter((n) => /^Project Coverage Map.*\.md$/i.test(n)).sort().pop();
   const flagship = projects.filter((p) => p.data.flagship);
   const other = projects.filter((p) => !p.data.flagship);
   const allMs = projects.flatMap((p) => p.milestones);
@@ -34,7 +36,7 @@ export default async function Projects({ searchParams }: { searchParams: Promise
       </header>
       <Flash msg={saved} />
 
-      <h2 className="sec-title">⭐ Flagship projects <span className="muted small">live MVPs by Week 13 · your main interview stories</span></h2>
+      <h2 className="sec-title">⭐ Flagship projects <span className="muted small">live MVPs by Week 13 · your main interview stories</span>{coverage && <Link href={`/vault?p=${encodeURIComponent(`02 Projects/${coverage}`)}`} className="chip" style={{ marginLeft: ".6rem" }}>🗺️ What each project proves</Link>}</h2>
       <div className="grid two" style={{ marginBottom: "2rem" }}>
         {flagship.map((p) => <ProjectCard key={p.path} p={p} editable />)}
         {!flagship.length && <p className="muted">No flagship projects yet.</p>}

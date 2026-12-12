@@ -28,7 +28,8 @@ export default function MilestoneTrack({ path, items, editable }: { path: string
   stateRef.current = state;
 
   return (
-    <div className="ms-track">
+    <div className={`ms-track ${state.length > 4 ? "many" : ""}`}>
+      <div className="ms-inner">
       <div className="ms-rail"><span style={{ width: `${pct * 100}%` }} /></div>
       <ol className="ms-stones">
         {state.map((m, i) => (
@@ -41,6 +42,8 @@ export default function MilestoneTrack({ path, items, editable }: { path: string
           </li>
         ))}
       </ol>
+      </div>
+      {state.length > 4 && <div className="ms-hint muted small">swipe for all {state.length} milestones →</div>}
       {error && <p className="skill-err">⚠️ {error}</p>}
     </div>
   );
