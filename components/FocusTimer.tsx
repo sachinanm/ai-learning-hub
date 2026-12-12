@@ -48,7 +48,7 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
   useEffect(() => {
     if (!loaded || !st.updatedAt || st.updatedAt <= synced.current) return;
     synced.current = st.updatedAt;
-    saveFocusStateFast(st as unknown as Record<string, unknown>).then((r) => {
+    saveFocusStateFast(st as unknown as Record<string, unknown>).catch(() => ({ ok: false as const, error: "stale" })).then((r) => {
       if (!r.ok) return setSyncNote("⚠️ sync failed, kept on this device");
       setSyncNote("");
       const w = r.state as unknown as State;
@@ -59,11 +59,20 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
     if (!loaded) return;
     const pull = async () => {
       if (document.visibilityState !== "visible") return;
-      const r = await getFocusStateFast();
-      if (!r.ok || !r.state) return;
-      const remote = r.state as unknown as State;
-      if (remote.date !== today) return;
+      let r: Awaited<ReturnType<typeof getFocusStateFast>>;
+      try { r = await getFocusStateFast(); } catch { return setSyncNote("⚠️ app was updated, refresh the page to sync"); }
+      if (!r.ok) return setSyncNote("⚠️ can't reach sync, refresh the page");
+      const remote = (r.state ?? null) as unknown as State | null;
       setSt((cur) => {
+        if (!remote || remote.date !== today) {
+          // Nothing shared for today yet: this device publishes its state.
+          return !cur.updatedAt && (cur.accumulated > 0 || cur.running || cur.onBreak) ? { ...cur, updatedAt: Date.now() } : cur;
+        }
+        if (!cur.updatedAt) {
+          // This device has never synced: keep its session if it is the more active one.
+          const work = (x: State) => x.accumulated + (x.running && x.startedAt ? Date.now() - x.startedAt : 0);
+          if ((cur.running && !remote.running) || (!remote.running && work(cur) > work(remote))) return { ...cur, updatedAt: Date.now() };
+        }
         if ((remote.updatedAt ?? 0) > (cur.updatedAt ?? 0)) { synced.current = remote.updatedAt ?? 0; return { ...fresh(today), ...remote }; }
         if (!cur.updatedAt && (cur.accumulated > 0 || cur.running)) return { ...cur, updatedAt: Date.now() }; // first device to sync pushes its state
         return cur;
