@@ -206,3 +206,20 @@ export async function setFindStatusFast(path: string, status: string): Promise<R
     return { ok: true };
   } catch (e) { return err(e); }
 }
+
+/** Auto-log a focus stretch when a break starts (ledger row + daily-log section). */
+export async function logFocusFast(hours: number): Promise<Res> {
+  await requireAuth();
+  const h = Math.round(Math.max(0, Math.min(12, Number(hours) || 0)) * 100) / 100;
+  if (h < 0.05) return { ok: true };
+  const { addCheckin, appendDailyLog } = await import("@/lib/vault");
+  const { todayISO } = await import("@/lib/dates");
+  const date = todayISO();
+  const hm = new Intl.DateTimeFormat("en-GB", { timeZone: process.env.APP_TZ ?? "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  try {
+    await addCheckin({ date, hours: h, focus: "Focus session (auto-logged at break)", built: "", mood: "" });
+    await appendDailyLog(date, `## Focus session (${hm})\n- **Hours:** ${h} (auto-logged when the break started)`, h);
+    revalidatePath("/");
+    return { ok: true };
+  } catch (e) { return err(e); }
+}
