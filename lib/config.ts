@@ -21,7 +21,7 @@ export const config = {
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
   googleRefreshToken: process.env.GOOGLE_REFRESH_TOKEN ?? "",
   googleCalendarId: process.env.GOOGLE_CALENDAR_ID ?? "primary",
-  goal: process.env.TARGET_GOAL ?? "AI/ML Engineer · 50–70 LPA",
+  goal: process.env.TARGET_GOAL ?? "Senior AI Engineer",
 };
 
 /** Vault folders the dashboard writes to (relative to vaultRoot). Created on first write. */
