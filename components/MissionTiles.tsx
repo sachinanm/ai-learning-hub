@@ -1,6 +1,7 @@
 import DayCheck from "./DayCheck";
 import MissionGrid from "./MissionGrid";
 import { renderMarkdown } from "@/lib/markdown";
+import { readFile } from "@/lib/store";
 import type { Objective } from "@/lib/vault";
 
 const ICONS: [RegExp, string, string][] = [
@@ -12,10 +13,14 @@ const ICONS: [RegExp, string, string][] = [
 const HUE: Record<string, number> = { "Warm-up · 100 Days": 20, Python: 140, "Jarvis Lab": 265, DSA: 175, Discuss: 200, Build: 30, Review: 45, Boss: 0, Rest: 230, Share: 330, Watch: 290 };
 
 /** Splits a day line ("**Sat Dec 12 (Day 1):** Python: … · DSA: … · 💬 …") into visual tiles. One checkbox for the day. */
-export default function MissionTiles({ o, back, label }: { o: Objective; back: string; label?: string }) {
+export default async function MissionTiles({ o, back, label }: { o: Objective; back: string; label?: string }) {
   const m = o.text.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
   const head = m ? m[1] : "";
   const day = head.match(/Day\s*(\d+)/i)?.[1];
+  // Key by the day heading (not the line number, which moves when the plan is edited).
+  const key = head || String(o.line);
+  let initial: number[] = [];
+  try { const raw = await readFile("00-Dashboard/Mission-Steps.json"); const all = raw ? JSON.parse(raw) : {}; if (Array.isArray(all[key])) initial = all[key]; } catch {}
   const parts = (m ? m[2] : o.text).split(/\s+·\s+/).map((p) => p.trim()).filter(Boolean);
   return (
     <div className={`mission-tiles ${o.done ? "done" : ""}`}>
@@ -27,7 +32,7 @@ export default function MissionTiles({ o, back, label }: { o: Objective; back: s
           {day && <div className="muted small">{head.replace(/\s*\(Day\s*\d+\)/i, "")}</div>}
         </div>
       </div>
-      <MissionGrid id={String(o.line) + ":" + (head || "")}>
+      <MissionGrid id={key} initial={initial}>
         {parts.map((p, i) => {
           const hit = ICONS.find(([re]) => re.test(p.replace(/^[^\w💬]+/u, "")) || re.test(p));
           const body = hit ? p.replace(/^AY warm-up\s*/i, "Angela Yu ").replace(/^(💬\s*)?[A-Za-z ]+:\s*/u, "").replace(/^💬\s*/u, "") : p;

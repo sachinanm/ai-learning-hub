@@ -255,3 +255,39 @@ export async function saveFocusStateFast(state: Record<string, unknown>): Promis
     return { ok: true, state: winner };
   } catch (e) { return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
 }
+
+/** Mission step ticks, shared across devices: `00-Dashboard/Mission-Steps.json` maps a day key to ticked step indexes. */
+const MISSION_FILE = "00-Dashboard/Mission-Steps.json";
+type Steps = Record<string, number[]>;
+const okKey = (k: string) => typeof k === "string" && k.length > 0 && k.length <= 80;
+export async function getMissionStepsFast(key: string): Promise<{ ok: true; done: number[] } | { ok: false; error: string }> {
+  await requireAuth();
+  if (!okKey(key)) return { ok: false, error: "Bad key" };
+  try {
+    const { readFile } = await import("@/lib/store");
+    const raw = await readFile(MISSION_FILE);
+    const all = (raw ? JSON.parse(raw) : {}) as Steps;
+    return { ok: true, done: Array.isArray(all[key]) ? all[key] : [] };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
+}
+/** Sets one step on/off (atomic per step, so two devices ticking different steps never clobber each other). `merge` adds a whole list (one-time migration from this device). */
+export async function setMissionStepFast(key: string, step: number, on: boolean, merge?: number[]): Promise<{ ok: true; done: number[] } | { ok: false; error: string }> {
+  await requireAuth();
+  if (!okKey(key) || !Number.isInteger(step) || step < -1 || step > 50) return { ok: false, error: "Bad step" };
+  let done: number[] = [];
+  try {
+    await updateFile(MISSION_FILE, (cur) => {
+      let all: Steps = {};
+      try { all = cur ? JSON.parse(cur) : {}; } catch {}
+      const set = new Set((all[key] ?? []).filter((n) => Number.isInteger(n)));
+      for (const n of merge ?? []) if (Number.isInteger(n) && n >= 0 && n <= 50) set.add(n);
+      if (step >= 0) { if (on) set.add(step); else set.delete(step); }
+      done = [...set].sort((a, b) => a - b);
+      all[key] = done;
+      const keys = Object.keys(all);
+      for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete all[k]; // keep the file small
+      return JSON.stringify(all, null, 2) + "\n";
+    }, `mission steps ${key}`);
+    return { ok: true, done };
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : String(e) }; }
+}
