@@ -991,3 +991,10 @@ body { background: transparent !important; }
 .goal .orb-rim { stroke: var(--good); stroke-width: 4; }
 .orb-nudge { padding: .45rem .7rem; border-radius: 12px; background: rgba(var(--warn-rgb), .14); color: var(--warn-text); font-size: .8rem; animation: breathe 2.4s ease-in-out infinite; }
 .orb-btns button { flex: 1; }
+
+/* Finish button: always available; glows once today's goal is reached */
+.orb-timer .finish-goal { background: linear-gradient(135deg, #f59e0b, #ef4444 55%, #ec4899); color: #fff; box-shadow: 0 8px 24px -8px rgba(239, 68, 68, .55); animation: goalPulse 2.4s ease-in-out infinite; }
+.orb-goal-hit { background: color-mix(in oklab, #22c55e 14%, transparent); border-color: color-mix(in oklab, #22c55e 40%, transparent); color: #15803d; }
+[data-theme="dusk"] .orb-goal-hit { color: #86efac; }
+@keyframes goalPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .orb-timer .finish-goal { animation: none; } }

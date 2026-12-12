@@ -168,7 +168,12 @@ export default function FocusTimer({ today, targetHours, loggedHours = 0 }: { to
             : st.running ? <><button type="button" onClick={takeBreak}>☕ Break</button><button type="button" className="ghost" onClick={pause}>⏸ Pause</button></>
             : <button type="button" onClick={start}>🌱 {focus ? "Resume" : "Start focus"}</button>}
         </div>
-        {(focus > 0) && !st.running && <button type="button" className="ghost" onClick={finish} disabled={sinceLog < 180_000}>✅ Log {Math.round((Math.max(0, sinceLog) / 3_600_000) * 100) / 100}h and finish</button>}
+        {pct >= 1 && st.running && <div className="orb-nudge orb-goal-hit">🍎 Goal reached! Keep going (extra hours count) or finish for today.</div>}
+        {(focus > 0 || st.running) && (
+          <button type="button" className={pct >= 1 ? "finish-goal" : "ghost"} onClick={finish}>
+            {pct >= 1 ? "🍎 " : "🏁 "}Finish{sinceLog >= 180_000 ? ` & log ${Math.round((sinceLog / 3_600_000) * 100) / 100}h` : ""}
+          </button>
+        )}
         <div className="seg small" role="group" aria-label="Break reminder">
           <span className="muted small" style={{ padding: "0 .4rem" }}>Remind me after</span>
           {[25, 50, 90].map((m) => <button key={m} type="button" className={st.nudgeMin === m ? "on" : ""} onClick={() => setSt((s) => ({ ...s, nudgeMin: m, updatedAt: Date.now() }))}>{m}m</button>)}
