@@ -6,7 +6,9 @@ import { cell, parseTables, plain } from "./markdown";
 import { listDir, readFile, updateFile } from "./store";
 
 // ---------------- Weekly objectives ----------------
-export type Objective = { line: number; text: string; done: boolean };
+export type Objective = { line: number; text: string; done: boolean; missed: boolean };
+/** A plan day marked as missed: its text (after the bold date) starts with ❌. */
+export const isMissed = (text: string) => /^\s*(\*\*[^*]+\*\*:?\s*)?❌/u.test(text);
 export type Week = { title: string; start?: string; end?: string; items: Objective[] };
 
 /** Parse "## Week N (Dec 13 – Dec 19): ..." sections and their checkboxes. */
@@ -38,7 +40,7 @@ export async function getWeeks(): Promise<Week[]> {
     }
     if (/^##\s/.test(l)) cur = null;
     const c = l.match(/^\s*-\s+\[([ xX])\]\s+(.*)$/);
-    if (c && cur) (cur as Week).items.push({ line: idx, text: c[2], done: c[1] !== " " });
+    if (c && cur) (cur as Week).items.push({ line: idx, text: c[2], done: c[1] !== " ", missed: isMissed(c[2]) });
   });
   return weeks;
 }

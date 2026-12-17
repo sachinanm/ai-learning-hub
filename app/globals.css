@@ -1006,3 +1006,13 @@ body { background: transparent !important; }
 .ms-track.many { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); scroll-snap-type: x proximity; }
 .ms-track.many li { scroll-snap-align: start; }
 .ms-hint { margin-top: .3rem; font-size: .72rem; position: sticky; left: 0; width: max-content; }
+
+/* Missed plan days (plan line starts with ❌): red X, struck through, never an open to-do */
+.objective.missed .text { text-decoration: line-through; text-decoration-color: rgba(239, 68, 68, .7); color: var(--muted); }
+.objective .box.x { display: inline-grid; place-items: center; background: rgba(239, 68, 68, .12); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, .45); font-weight: 800; cursor: default; }
+.cal-day.x-missed { background: linear-gradient(135deg, rgba(239, 68, 68, .10), rgba(239, 68, 68, .03)); border-color: rgba(239, 68, 68, .35); }
+.cal-day.x-missed .cal-title, .cal-day.x-missed .cal-topic { text-decoration: line-through; text-decoration-color: rgba(239, 68, 68, .7); opacity: .75; }
+.cal-day.x-missed .cal-emoji { filter: none; opacity: 1; }
+.missed-banner { display: flex; gap: .8rem; align-items: center; padding: .75rem .9rem; margin-bottom: .9rem; border-radius: 14px; background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .3); }
+.missed-banner .mx { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ef4444; color: #fff; font-weight: 800; }
+[data-theme="dusk"] .objective .box.x { color: #fca5a5; }

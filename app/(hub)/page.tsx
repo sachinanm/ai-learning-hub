@@ -36,7 +36,8 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const tomorrow = addDays(today, 1);
   const week = currentWeek(weeks, today) ?? currentWeek(weeks, tomorrow);
   const todayObj = objectiveFor(weeks, today);
-  const nextObj = todayObj ? undefined : objectiveFor(weeks, tomorrow);
+  const missedToday = todayObj?.missed ? todayObj : undefined;
+  const nextObj = todayObj && !todayObj.missed ? undefined : objectiveFor(weeks, tomorrow);
   const upcoming = events
     .filter((e) => String(e.data.date ?? "") >= today)
     .sort((a, b) => `${a.data.date}${a.data.time}`.localeCompare(`${b.data.date}${b.data.time}`))
@@ -74,10 +75,11 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
 
         <section className="card span-7">
           <div className="card-head"><h2>Today&apos;s mission</h2><Link href={`/vault?p=${encodeURIComponent(paths.weeklyObjectives)}`} className="small">Plan →</Link></div>
-          {todayObj ? (
+          {missedToday && <div className="missed-banner"><span className="mx">✕</span><div><b>Today is marked missed</b><div className="muted small">No worries. The plan shifted by a day, so pick up tomorrow&apos;s mission below.</div></div></div>}
+          {todayObj && !todayObj.missed ? (
             <MissionTiles o={todayObj} back="/" />
           ) : nextObj ? (
-            <MissionTiles o={nextObj} back="/" label="🌅 TOMORROW · rest tonight" />
+            <MissionTiles o={nextObj} back="/" label={missedToday ? "🌅 TOMORROW · back on track" : "🌅 TOMORROW · rest tonight"} />
           ) : (
             <p className="muted">No mission set for today in Weekly-Objectives. Add a line like <code>- [ ] **{new Date(today).toUTCString().slice(0, 3)} …**</code> or follow the roadmap: <strong>{roadmap.current?.core ?? "Python revision + DSA"}</strong></p>
           )}

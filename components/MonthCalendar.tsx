@@ -2,7 +2,7 @@ import Link from "next/link";
 import { addDays, parseISO } from "@/lib/dates";
 import { dayTheme } from "@/lib/daytheme";
 
-export type DayInfo = { hours?: number; objective?: string; raw?: string; dayN?: number; objectiveDone?: boolean; events?: { title: string; kind?: string; time?: string }[] };
+export type DayInfo = { hours?: number; objective?: string; raw?: string; dayN?: number; objectiveDone?: boolean; objectiveMissed?: boolean; events?: { title: string; kind?: string; time?: string }[] };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -26,7 +26,7 @@ export default function MonthCalendar({ month, today, days, target, linkBase }: 
     const pct = Math.min(1, h / target);
     cells.push(
       <div key={d} tabIndex={out ? -1 : 0} style={th ? { ["--h" as string]: th.hue } : undefined}
-        className={`cal-day ${th ? `themed k-${th.kind.toLowerCase()}` : ""} ${info.events?.length ? "has-event" : ""} ${out ? "out" : ""} ${d === today ? "today" : ""} ${d < today ? "past" : ""} ${info.objectiveDone ? "done" : ""} ${d < today && h === 0 && info.objective && !info.objectiveDone ? "missed" : ""} ${col < 2 ? "pl" : col > 4 ? "pr" : ""} ${row > 2 ? "pu" : ""}`}>
+        className={`cal-day ${th ? `themed k-${th.kind.toLowerCase()}` : ""} ${info.events?.length ? "has-event" : ""} ${out ? "out" : ""} ${d === today ? "today" : ""} ${d < today ? "past" : ""} ${info.objectiveDone ? "done" : ""} ${info.objectiveMissed || (d < today && h === 0 && info.objective && !info.objectiveDone) ? "missed" : ""} ${info.objectiveMissed ? "x-missed" : ""} ${col < 2 ? "pl" : col > 4 ? "pr" : ""} ${row > 2 ? "pu" : ""}`}>
         <div className="cal-top">
           <span className="cal-num">{Number(d.slice(8))}</span>
           {info.dayN ? <span className="cal-dn">D{info.dayN}</span> : null}
@@ -54,7 +54,7 @@ export default function MonthCalendar({ month, today, days, target, linkBase }: 
             {info.events?.map((e, j) => <div key={j} className="cp-ev">📌 {e.time && <b>{e.time} </b>}{e.title}</div>)}
             <div className="cp-foot">
               <span className="cp-bar"><i style={{ width: `${pct * 100}%` }} /></span>
-              <span>{h ? `${h}h of ${target}h` : d > today ? "Upcoming" : d === today ? "Today" : "No hours logged"}{info.objectiveDone ? " · done ✓" : ""}</span>
+              <span>{h ? `${h}h of ${target}h` : d > today ? "Upcoming" : d === today ? "Today" : "No hours logged"}{info.objectiveDone ? " · done ✓" : info.objectiveMissed ? " · missed ❌ (plan shifted)" : ""}</span>
             </div>
           </div>
         )}

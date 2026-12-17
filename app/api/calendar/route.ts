@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     if (!o) continue;
     const th = dayTheme(o.text);
     const n = o.text.match(/\(Day\s*(\d+)\)/i)?.[1];
-    lines.push("BEGIN:VEVENT", `UID:plan-${day}@questline`, `DTSTAMP:${now}`, `SUMMARY:${esc(`${o.done ? "✅" : th.emoji} ${n ? `Day ${n}: ` : ""}${th.title}`)}`,
+    lines.push("BEGIN:VEVENT", `UID:plan-${day}@questline`, `DTSTAMP:${now}`, `SUMMARY:${esc(o.missed ? `❌ ${n ? `Day ${n}: ` : ""}Missed (plan shifted)` : `${o.done ? "✅" : th.emoji} ${n ? `Day ${n}: ` : ""}${th.title}`)}`,
       `DTSTART;VALUE=DATE:${day.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(day, 1).replace(/-/g, "")}`, "TRANSP:TRANSPARENT",
       `DESCRIPTION:${esc(th.parts.map((p) => `${p.icon} ${p.text}`).join("\n"))}`, "END:VEVENT");
   }

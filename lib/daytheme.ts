@@ -17,7 +17,8 @@ export function dayTheme(raw: string): DayTheme {
   const all = clean(body);
   const named = body.match(/(Capstone|Quest\s*\d+|Big Project\s*\d+|Boss)[^*]*\*([^*]+)\*/i);
   let emoji = "📘", hue = 250, kind = "Learn";
-  if (/demo day|capstone|boss/i.test(all)) { emoji = "🐉"; hue = 15; kind = "Boss"; }
+  if (/^❌/u.test(all)) { emoji = "❌"; hue = 0; kind = "Missed"; }
+  else if (/demo day|capstone|boss/i.test(all)) { emoji = "🐉"; hue = 15; kind = "Boss"; }
   else if (/big project/i.test(all)) { emoji = "🏗️"; hue = 200; kind = "Project"; }
   else if (/python|quest/i.test(all)) { emoji = "🐍"; hue = 140; kind = "Python"; }
   else if (/\brag\b|retriev|embedding/i.test(all)) { emoji = "📚"; hue = 300; kind = "RAG"; }
@@ -27,5 +28,6 @@ export function dayTheme(raw: string): DayTheme {
   else if (/dsa/i.test(all)) { emoji = "🧩"; hue = 175; kind = "DSA"; }
   const title = named ? clean(`${named[1].replace(/\s+/g, " ")}: ${named[2]}`) : clean(partsRaw.find((p) => !/^(ay\b|angela|warm)/i.test(clean(p))) ?? all).replace(/^(Python revision|Python):\s*/i, "").slice(0, 60);
   const badges = [...new Set(parts.map((p) => p.icon).filter((i) => i !== emoji && ["🤖", "🧩", "📣", "💬", "🎓", "🎤", "🔁"].includes(i)))].slice(0, 3);
+  if (kind === "Missed") return { emoji, title: "Missed · plan shifted", hue, kind, badges: [], parts: [{ icon: "❌", text: all.replace(/^❌\s*/u, "") }] };
   return { emoji, title, hue, kind, badges, parts };
 }
