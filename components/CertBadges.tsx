@@ -2,8 +2,8 @@
 import { useRef, useState } from "react";
 import { toggleCertFast } from "@/app/(hub)/fast-actions";
 
-type C = { line: number; raw: string; done: boolean; when: string; name: string; cost: string; why: string; optional: boolean };
-const ICON = (n: string) => (/anthropic|claude/i.test(n) ? "🧠" : /practitioner/i.test(n) ? "☁️" : /generative|genai/i.test(n) ? "🏆" : /architect/i.test(n) ? "🏛️" : /machine learning/i.test(n) ? "🤖" : /databricks/i.test(n) ? "🧱" : "🎓");
+type C = { line: number; raw: string; done: boolean; when: string; name: string; cost: string; why: string; optional: boolean; free?: boolean; link?: string };
+const ICON = (n: string) => (/google/i.test(n) ? "🔷" : /openai/i.test(n) ? "🌀" : /ibm/i.test(n) ? "🟦" : /cs50|harvard/i.test(n) ? "🎓" : /anthropic|claude/i.test(n) ? "🧠" : /practitioner/i.test(n) ? "☁️" : /generative|genai/i.test(n) ? "🏆" : /architect/i.test(n) ? "🏛️" : /machine learning/i.test(n) ? "🤖" : /databricks/i.test(n) ? "🧱" : "🎓");
 
 export default function CertBadges({ certs }: { certs: C[] }) {
   const [state, setState] = useState(certs);
@@ -35,6 +35,7 @@ export default function CertBadges({ certs }: { certs: C[] }) {
             {open === i && (
               <div className="cert-pop">
                 <p>{c.why}</p>
+                {c.link && <a className="cert-link" href={c.link} target="_blank" rel="noreferrer">Open course ↗</a>}
                 <button type="button" onClick={() => toggle(i)}>{c.done ? "Mark not earned" : "🎉 I earned it!"}</button>
               </div>
             )}

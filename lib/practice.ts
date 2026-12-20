@@ -25,17 +25,26 @@ export async function getDsa(): Promise<Pattern[]> {
   return NEETCODE.map(([name, total, icon]) => ({ name, total, icon, solved: Math.min(total, got.get(name) ?? 0) }));
 }
 
-export type Cert = { line: number; raw: string; done: boolean; when: string; name: string; cost: string; why: string; optional: boolean };
+export type Cert = { line: number; raw: string; done: boolean; when: string; name: string; cost: string; why: string; optional: boolean; free: boolean; link: string };
+/** Rows "| [ ] | When | Cert | Cost | Why |". Rows under a "## … Free Course …" heading are free course certificates (shown separately).
+ *  The Cert cell may be a markdown link "[Name](https://…)": the URL becomes `link`. */
 export async function getCerts(): Promise<Cert[]> {
   const md = (await readFile(CERT_FILE)) ?? "";
   const out: Cert[] = [];
+  let free = false;
   md.split(/\r?\n/).forEach((raw, line) => {
+    const h = raw.match(/^#{1,2}\s+(.*)/);
+    if (h) { free = /free course/i.test(h[1]); return; }
     const m = raw.match(/^\|\s*\[([ xX])\]\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$/);
     if (!m) return;
     const when = m[2].replace(/\*/g, "");
     if (/^skip$/i.test(when.trim())) return;
-    const name = m[3].replace(/\*\*/g, "").replace(/\s+at\s+academy\.claude\.com/i, "").replace(/\s*\(([^)]*Claude 101[^)]*)\)/, "");
-    out.push({ line, raw, done: m[1] !== " ", when, name: name.trim(), cost: m[4], why: m[5].replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1").replace(/\*\*/g, ""), optional: /optional/i.test(when) });
+    let name = m[3].replace(/\*\*/g, "");
+    let link = "";
+    const lk = name.match(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/);
+    if (lk) { link = lk[2]; name = name.replace(lk[0], lk[1]); }
+    name = name.replace(/\s+at\s+academy\.claude\.com/i, "").replace(/\s*\(([^)]*Claude 101[^)]*)\)/, "");
+    out.push({ line, raw, done: m[1] !== " ", when, name: name.trim(), cost: m[4], why: m[5].replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, "$1").replace(/\*\*/g, ""), optional: /optional/i.test(when), free, link });
   });
   return out;
 }

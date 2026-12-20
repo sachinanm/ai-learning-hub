@@ -90,7 +90,7 @@ export default async function Skills({ searchParams }: { searchParams: Promise<{
         <Ring value={skills.length ? done / skills.length : 0} size={110} stroke={9} label={`${Math.round((skills.length ? done / skills.length : 0) * 100)}%`} />
       </header>
 
-      <SkillRadar game={game} stack={stack ?? []} certs={certs} />
+      <SkillRadar game={game} stack={stack ?? []} certs={certs.filter((c) => !c.free)} />
 
       <h2 className="sec-title">🪐 Tech stack <span className="muted small">core in the centre · tap a planet · lights up as you earn it</span></h2>
       {stack?.length ? <TechOrbit items={stack} /> : (<>
