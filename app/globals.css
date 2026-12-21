@@ -1016,3 +1016,5 @@ body { background: transparent !important; }
 .missed-banner { display: flex; gap: .8rem; align-items: center; padding: .75rem .9rem; margin-bottom: .9rem; border-radius: 14px; background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .3); }
 .missed-banner .mx { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #ef4444; color: #fff; font-weight: 800; }
 [data-theme="dusk"] .objective .box.x { color: #fca5a5; }
+.missed-banner.soft { background: rgba(var(--accent-rgb), .07); border-color: rgba(var(--accent-rgb), .25); }
+.missed-banner.soft .mx { background: var(--grad); }

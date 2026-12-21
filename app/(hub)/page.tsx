@@ -9,12 +9,13 @@ import JourneyHero from "@/components/JourneyHero";
 import Ring from "@/components/Ring";
 import { achievements } from "@/lib/achievements";
 import { monthDays } from "@/lib/calendar";
+import { buildSchedule } from "@/lib/schedule";
 import { config, paths } from "@/lib/config";
-import { addDays, parseISO, prettyDate, todayISO } from "@/lib/dates";
+import { addDays, objectiveKey, parseISO, prettyDate, todayISO } from "@/lib/dates";
 import { getRoadmap } from "@/lib/roadmap";
 import { getGameMap } from "@/lib/gamemap";
 import { renderMarkdown } from "@/lib/markdown";
-import { currentWeek, getDailyTopics, getLedger, getWeeks, getWins, ledgerStats, objectiveFor, readDocs } from "@/lib/vault";
+import { currentWeek, getDailyTopics, getLedger, getWeeks, getWins, ledgerStats, readDocs } from "@/lib/vault";
 import { checkinAction, dailyTopicAction } from "./actions";
 
 type Ev = { title?: string; date?: string; time?: string; kind?: string };
@@ -35,9 +36,12 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   const todayHours = s.byDay.get(today) ?? 0;
   const tomorrow = addDays(today, 1);
   const week = currentWeek(weeks, today) ?? currentWeek(weeks, tomorrow);
-  const todayObj = objectiveFor(weeks, today);
-  const missedToday = todayObj?.missed ? todayObj : undefined;
-  const nextObj = todayObj && !todayObj.missed ? undefined : objectiveFor(weeks, tomorrow);
+  // Live schedule: logged days auto-crossed, unlogged past days missed, the rest of the plan slides forward.
+  const sched = buildSchedule(weeks, s.byDay, today);
+  const todaySlot = sched.slots.get(today);
+  const todayObj = todaySlot?.state === "today" ? todaySlot.o : undefined;
+  const missedToday = todaySlot?.state === "missed" ? todaySlot : undefined;
+  const nextObj = todayObj ? undefined : sched.slots.get(tomorrow)?.o;
   const upcoming = events
     .filter((e) => String(e.data.date ?? "") >= today)
     .sort((a, b) => `${a.data.date}${a.data.time}`.localeCompare(`${b.data.date}${b.data.time}`))
@@ -75,11 +79,12 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
 
         <section className="card span-7">
           <div className="card-head"><h2>Today&apos;s mission</h2><Link href={`/vault?p=${encodeURIComponent(paths.weeklyObjectives)}`} className="small">Plan →</Link></div>
+          {!missedToday && sched.missedRecent.length > 0 && sched.shift > 0 && <div className="missed-banner soft"><span className="mx">↻</span><div><b>Plan auto-shifted +{sched.shift} day{sched.shift > 1 ? "s" : ""}</b><div className="muted small">No hours logged on {sched.missedRecent.slice(-4).map((d) => objectiveKey(d).slice(0, 3)).join(", ")}, so those are crossed ❌ and your plan picks up where you left off.</div></div></div>}
           {missedToday && <div className="missed-banner"><span className="mx">✕</span><div><b>Today is marked missed</b><div className="muted small">No worries. The plan shifted by a day, so pick up tomorrow&apos;s mission below.</div></div></div>}
           {todayObj && !todayObj.missed ? (
-            <MissionTiles o={todayObj} back="/" />
+            <MissionTiles o={todayObj} back="/" when={objectiveKey(today)} />
           ) : nextObj ? (
-            <MissionTiles o={nextObj} back="/" label={missedToday ? "🌅 TOMORROW · back on track" : "🌅 TOMORROW · rest tonight"} />
+            <MissionTiles o={nextObj} back="/" when={objectiveKey(tomorrow)} label={missedToday ? "🌅 TOMORROW · back on track" : "🌅 TOMORROW · rest tonight"} />
           ) : (
             <p className="muted">No mission set for today in Weekly-Objectives. Add a line like <code>- [ ] **{new Date(today).toUTCString().slice(0, 3)} …**</code> or follow the roadmap: <strong>{roadmap.current?.core ?? "Python revision + DSA"}</strong></p>
           )}

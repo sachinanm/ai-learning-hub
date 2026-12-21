@@ -2,7 +2,7 @@ import Link from "next/link";
 import { addDays, parseISO } from "@/lib/dates";
 import { dayTheme } from "@/lib/daytheme";
 
-export type DayInfo = { hours?: number; objective?: string; raw?: string; dayN?: number; objectiveDone?: boolean; objectiveMissed?: boolean; events?: { title: string; kind?: string; time?: string }[] };
+export type DayInfo = { hours?: number; objective?: string; raw?: string; dayN?: number; objectiveDone?: boolean; objectiveMissed?: boolean; autoDone?: boolean; events?: { title: string; kind?: string; time?: string }[] };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 

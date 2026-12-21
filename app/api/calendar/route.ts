@@ -1,7 +1,8 @@
 import { config } from "@/lib/config";
 import { addDays, zonedToUtc } from "@/lib/dates";
 import { getEvents } from "@/lib/events";
-import { getWeeks, objectiveFor } from "@/lib/vault";
+import { getLedger, getWeeks, ledgerStats } from "@/lib/vault";
+import { buildSchedule } from "@/lib/schedule";
 import { dayTheme } from "@/lib/daytheme";
 import { todayISO } from "@/lib/dates";
 
@@ -37,10 +38,16 @@ export async function GET(req: Request) {
   }
   // Daily plan from Weekly-Objectives as all-day events (from 2 weeks ago to ~4 months ahead).
   const base = todayISO();
+  const sched = buildSchedule(weeks, ledgerStats(await getLedger(), base).byDay, base);
   for (let i = -14; i < 120; i++) {
     const day = addDays(base, i);
-    const o = objectiveFor(weeks, day);
-    if (!o) continue;
+    const slot = sched.slots.get(day);
+    if (!slot) continue;
+    if (slot.state === "missed" && !slot.o) {
+      lines.push("BEGIN:VEVENT", `UID:plan-${day}@questline`, `DTSTAMP:${now}`, `SUMMARY:${esc("❌ Missed (plan shifted)")}`, `DTSTART;VALUE=DATE:${day.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(day, 1).replace(/-/g, "")}`, "TRANSP:TRANSPARENT", "END:VEVENT");
+      continue;
+    }
+    const o = { ...slot.o!, done: slot.state === "done" || !!slot.o!.done, missed: slot.state === "missed" };
     const th = dayTheme(o.text);
     const n = o.text.match(/\(Day\s*(\d+)\)/i)?.[1];
     lines.push("BEGIN:VEVENT", `UID:plan-${day}@questline`, `DTSTAMP:${now}`, `SUMMARY:${esc(o.missed ? `❌ ${n ? `Day ${n}: ` : ""}Missed (plan shifted)` : `${o.done ? "✅" : th.emoji} ${n ? `Day ${n}: ` : ""}${th.title}`)}`,

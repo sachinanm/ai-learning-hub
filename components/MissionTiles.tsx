@@ -13,7 +13,7 @@ const ICONS: [RegExp, string, string][] = [
 const HUE: Record<string, number> = { "Warm-up · 100 Days": 20, Python: 140, "Jarvis Lab": 265, DSA: 175, Discuss: 200, Build: 30, Review: 45, Boss: 0, Rest: 230, Share: 330, Watch: 290 };
 
 /** Splits a day line ("**Sat Dec 12 (Day 1):** Python: … · DSA: … · 💬 …") into visual tiles. One checkbox for the day. */
-export default async function MissionTiles({ o, back, label }: { o: Objective; back: string; label?: string }) {
+export default async function MissionTiles({ o, back, label, when }: { o: Objective; back: string; label?: string; when?: string }) {
   const m = o.text.match(/^\*\*([^*]+?):?\*\*:?\s*(.*)$/);
   const head = m ? m[1] : "";
   const day = head.match(/Day\s*(\d+)/i)?.[1];
@@ -29,7 +29,7 @@ export default async function MissionTiles({ o, back, label }: { o: Objective; b
         <div>
           {label && <div className="muted small mono">{label}</div>}
           <div className="mt-day">{day ? <>Day <span className="grad-text">{day}</span></> : head}</div>
-          {day && <div className="muted small">{head.replace(/\s*\(Day\s*\d+\)/i, "")}</div>}
+          {day && <div className="muted small">{when ?? head.replace(/\s*\(Day\s*\d+\)/i, "")}{when && !head.startsWith(when) ? <span className="faint"> · planned {head.replace(/\s*\(Day\s*\d+\)/i, "").replace(/^\w{3} /, "")}</span> : null}</div>}
         </div>
       </div>
       <MissionGrid id={key} initial={initial}>
